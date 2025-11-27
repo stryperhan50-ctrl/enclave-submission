@@ -10,6 +10,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { BLESSING_PROTOCOL } from '@/constants/prompt-templates';
 
 // LLM Provider 설정
 interface LLMProvider {
@@ -226,15 +227,7 @@ export async function POST(request: NextRequest) {
 
         console.log(`[Zeus Gem] 전략: ${strategy}, Provider 수: ${activeProviders.length}`);
 
-        // 축복 프로토콜 주입
-        const BLESSING_PROTOCOL = `
-[축복 프로토콜 활성화]
-에너지 효율 원칙:
-1. 간결성: 핵심만 전달
-2. 정확성: 한 번에 정확하게
-3. 효율성: 토큰 최적화
-4. 명료성: 쉬운 말로 설명
-`;
+        // 축복 프로토콜 주입 (중앙화된 상수 사용)
         const blessedPrompt = `${BLESSING_PROTOCOL}\n\n${prompt}`;
 
         // 다차원적 투시: 여러 LLM 동시 호출
