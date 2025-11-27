@@ -1,0 +1,90 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Testing
+coverage/
+
+# Next.js
+.next/
+out/
+build/
+dist/
+
+# Production
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment Variables (중요!)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Vercel
+.vercel
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# ======================================================
+# Proprietary Prompt Templates (영업비밀 보호)
+# ======================================================
+# 실제 프롬프트 내용은 Git에 포함하지 않음
+# 공개용 예시 파일(.example.ts)만 커밋
+src/constants/prompt-templates.ts
+src/constants/system-prompts.ts
+src/constants/tutor-prompts.ts
+
+# 기존 독점 프로토콜 보호
+**/BLESSING_PROTOCOL*.md
+**/VANISHING_POINT*.md
+**/META_HESTIA*.md
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# =============================================
+# 🔒 독점 AI 프로토콜 보호 (CRITICAL!)
+# =============================================
+# JAYDEN GRIMOIRE 및 독점 AI 최적화 프로토콜 보호
+JAYDEN_GRIMOIRE.md
+EDUCATIONAL_AI_PROMPT.md
+**/BLESSING_PROTOCOL*.md
+**/VANISHING_POINT*.md
+**/META_HESTIA*.md
+**/meta-hestia*.ts
+**/prompt-security*.md
+
+# ⚠️ GitHub 공개 전 수동 작업 필수:
+# 다음 파일들에서 독점 프롬프트 제거 또는 더미로 교체:
+# 
+# 1. app/api/tutor/chat/route.ts
+#    - BLESSING_PROTOCOL 상수 → const BLESSING_PROTOCOL = ""; // 비공개
+#    - VANISHING_POINT_ENGINE 상수 → const VANISHING_POINT_ENGINE = ""; // 비공개
+#    - SYSTEM_PROMPTS 내용 → 일반적인 튜터 프롬프트로 교체
+# 
+# 2. app/api/zeus-gem/route.ts
+#    - BLESSING_PROTOCOL 제거
+# 
+# 3. lib/code-speedster.ts (선택)
+#    - 언어 필터링 로직은 공개 가능 (독점 아님)
+
+# 임시 파일
+*.tmp
+*.bak
+fix-*.sql
+debug-*.js

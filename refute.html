@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APOLLON: SCE 논리적 논박 엔진</title>
+    <!-- Tailwind CSS CDN 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* APOLLON 엔클레이브 학습 시스템 테마 */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .bg-enclave {
+            /* 어둠 속의 논리적 빛 테마 */
+            background-color: #121212;
+            background-image: radial-gradient(circle at center, #1f2937 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .text-revelator {
+            color: #818cf8;
+        }
+
+        /* Tailwind indigo-400 */
+        .border-revelator {
+            border-color: #4f46e5;
+        }
+
+        /* Tailwind indigo-600 */
+    </style>
+</head>
+
+<body class="bg-enclave min-h-screen flex items-start justify-center p-6 md:p-10">
+
+    <!-- 메인 컨테이너 (SCE 인터페이스) -->
+    <div id="sce-app"
+        class="w-full max-w-4xl bg-gray-900 p-8 md:p-10 rounded-xl shadow-2xl border border-revelator/50 mt-10">
+
+        <h1 class="text-3xl font-extrabold text-revelator text-center mb-2 tracking-wide">
+            APOLLON 엔클레이브: 논리적 논박 엔진 (SCE)
+        </h1>
+        <p class="text-sm text-gray-400 text-center mb-8 italic">
+            주장을 입력하고, 레벨라토르의 반대 논리를 통해 개념의 무결성을 증명하십시오.
+        </p>
+
+        <!-- 학생 주장 입력 -->
+        <div class="mb-8">
+            <label for="assertionInput" class="block text-sm font-medium text-gray-300 mb-2">
+                학생의 주장 (Assertion):
+            </label>
+            <textarea id="assertionInput" rows="3"
+                class="w-full p-4 bg-gray-800 border border-gray-700 rounded-lg text-white resize-none focus:border-revelator focus:ring-revelator"
+                placeholder="예: '태양열 발전은 항상 화석 연료보다 환경 친화적이다.'" oninput="clearResults()"></textarea>
+            <button onclick="startAudit()"
+                class="mt-4 w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 shadow-lg shadow-indigo-500/30">
+                SCE 감사 시작 (Activate Revelator)
+            </button>
+        </div>
+
+        <!-- SCE 논박 결과 출력 영역 -->
+        <div id="auditResults" class="space-y-6 hidden">
+            <h2 class="text-xl font-semibold text-revelator border-b border-gray-700 pb-2 mb-4">
+                레벨라토르의 논박 사이클 시작
+            </h2>
+            <!-- 결과는 여기에 동적으로 삽입됩니다. -->
+        </div>
+
+        <!-- 로딩 인디케이터 (SCE가 논리를 구축하는 동안) -->
+        <div id="loadingIndicator" class="hidden text-center mt-10">
+            <div class="flex items-center justify-center space-x-2">
+                <div class="w-4 h-4 rounded-full bg-indigo-400 animate-pulse"></div>
+                <div class="w-4 h-4 rounded-full bg-indigo-500 animate-pulse delay-75"></div>
+                <div class="w-4 h-4 rounded-full bg-indigo-600 animate-pulse delay-150"></div>
+                <span class="text-gray-300 font-medium">논리적 반대 논거 구성 중... (SCE v1.0)</span>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ====================================================================
+        // === SCE (Socratic Contradiction Engine) 코어 로직 ===
+        // ====================================================================
+
+        /**
+         * SCE의 4단계 논박 구조 정의
+         */
+        const SCE_PHASES = [
+            {
+                phase: "Phase 1: 주장 명료화 (Clarification)",
+                color: "bg-green-700/30 border-green-500",
+                icon: "💡"
+            },
+            {
+                phase: "Phase 2: 반대 논리 구축 (Counter-Argument)",
+                color: "bg-red-700/30 border-red-500",
+                icon: "⚔️"
+            },
+            {
+                phase: "Phase 3: 전제 비판적 감사 (Assumption Audit)",
+                color: "bg-yellow-700/30 border-yellow-500",
+                icon: "🔍"
+            },
+            {
+                phase: "Phase 4: 개념 합성 및 강화 (Synthesize & Fortify)",
+                color: "bg-indigo-700/30 border-indigo-500",
+                icon: "🛡️"
+            }
+        ];
+
+        // 대화 히스토리 저장
+        let conversationHistory = [];
+
+        /**
+         * SCE 논박 결과를 화면에 렌더링합니다.
+         */
+        function renderResult(phaseIndex, content) {
+            const phaseData = SCE_PHASES[phaseIndex];
+            const resultsDiv = document.getElementById('auditResults');
+
+            // Phase 카드를 생성
+            const card = document.createElement('div');
+            card.className = `${phaseData.color} p-5 rounded-lg border-l-4 shadow-md transition duration-500`;
+
+            // Phase 제목
+            const title = document.createElement('h3');
+            title.className = 'text-lg font-bold text-gray-100 mb-2 flex items-center';
+            title.innerHTML = `<span class="text-2xl mr-3">${phaseData.icon}</span> ${phaseData.phase}`;
+
+            // SCE 응답 내용
+            const body = document.createElement('p');
+            body.className = 'text-gray-300 whitespace-pre-wrap';
+            body.textContent = content;
+
+            card.appendChild(title);
+            card.appendChild(body);
+            resultsDiv.appendChild(card);
+
+            // 히스토리에 저장
+            conversationHistory.push({
+                phase: phaseIndex,
+                content: content
+            });
+        }
+
+        /**
+         * 로컬 /api/refute 엔드포인트를 호출하여 논박 응답을 생성합니다.
+         */
+        async function callRefuteAPI(assertion, phaseIndex) {
+            try {
+                const response = await fetch('/api/refute', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        assertion: assertion,
+                        phaseIndex: phaseIndex,
+                        history: conversationHistory
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'API 요청 실패');
+                }
+
+                const data = await response.json();
+                return data.response;
+
+            } catch (error) {
+                console.error('[SCE] API 호출 오류:', error);
+                return `[SCE 오류: ${error.message}]`;
+            }
+        }
+
+        /**
+         * 이전 결과를 지우고 로딩을 표시합니다.
+         */
+        function clearResults() {
+            document.getElementById('auditResults').innerHTML = '';
+            document.getElementById('auditResults').classList.add('hidden');
+            document.getElementById('loadingIndicator').classList.add('hidden');
+            conversationHistory = [];
+        }
+
+        /**
+         * 감사 사이클을 시작하고 각 단계를 순차적으로 실행합니다.
+         */
+        async function startAudit() {
+            const assertion = document.getElementById('assertionInput').value.trim();
+            if (assertion.length < 10) {
+                alert("논박을 시작하려면 최소 10자 이상의 구체적인 주장을 입력해 주십시오.");
+                return;
+            }
+
+            clearResults();
+            document.getElementById('loadingIndicator').classList.remove('hidden');
+            document.getElementById('auditResults').classList.remove('hidden');
+
+            try {
+                // 4단계 논박 사이클 순차적 실행
+                for (let i = 0; i < SCE_PHASES.length; i++) {
+                    // 논박 응답 생성 (Groq API via /api/refute)
+                    const opposition = await callRefuteAPI(assertion, i);
+
+                    // 결과 렌더링
+                    renderResult(i, opposition);
+
+                    // 다음 단계로 넘어가기 전 잠시 대기 (시각적 효과)
+                    if (i < SCE_PHASES.length - 1) {
+                        await new Promise(resolve => setTimeout(resolve, 1000));
+                    }
+                }
+
+                // 4단계 완료 후 "계속 논박하기" 버튼 표시
+                showContinueButton();
+
+            } catch (error) {
+                console.error("SCE 감사 중 치명적인 오류 발생:", error);
+                const resultsDiv = document.getElementById('auditResults');
+                resultsDiv.innerHTML += `<div class="p-4 bg-red-900/50 text-red-300 rounded-lg mt-4">치명적인 오류 발생: SCE 프로세스를 완료할 수 없습니다. 콘솔을 확인하십시오.</div>`;
+            } finally {
+                document.getElementById('loadingIndicator').classList.add('hidden');
+            }
+        }
+
+        /**
+         * "계속 논박하기" 버튼을 표시합니다.
+         */
+        function showContinueButton() {
+            const resultsDiv = document.getElementById('auditResults');
+            const continueBtn = document.createElement('button');
+            continueBtn.className = 'mt-6 w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 shadow-lg shadow-purple-500/30';
+            continueBtn.textContent = '🔄 새로운 주장으로 다시 시작';
+            continueBtn.onclick = () => {
+                clearResults();
+                document.getElementById('assertionInput').value = '';
+                document.getElementById('assertionInput').focus();
+            };
+            resultsDiv.appendChild(continueBtn);
+        }
+
+        // 초기 로드 시 설정
+        window.onload = function () {
+            console.log('[SCE] APOLLON 논리적 논박 엔진 초기화 완료 (Groq API)');
+        };
+    </script>
+</body>
+
+</html>
