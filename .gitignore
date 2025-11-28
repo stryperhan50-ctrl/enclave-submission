@@ -37,9 +37,9 @@ next-env.d.ts
 # ======================================================
 # 실제 프롬프트 내용은 Git에 포함하지 않음
 # 공개용 예시 파일(.example.ts)만 커밋
-src/constants/prompt-templates.ts
-src/constants/system-prompts.ts
-src/constants/tutor-prompts.ts
+# src/constants/prompt-templates.ts
+# src/constants/system-prompts.ts
+# src/constants/tutor-prompts.ts
 
 # 기존 독점 프로토콜 보호
 **/BLESSING_PROTOCOL*.md
