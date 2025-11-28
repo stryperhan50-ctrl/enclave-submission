@@ -10,7 +10,16 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { BLESSING_PROTOCOL } from '@/constants/prompt-templates';
+
+// 🔒 독점 AI 프로토콜 (프라이빗 리포지토리 전용)
+const BLESSING_PROTOCOL = `
+[축복 프로토콜 활성화]
+에너지 효율 원칙:
+1. 간결성: 핵심만 전달
+2. 정확성: 한 번에 정확하게
+3. 효율성: 토큰 최적화
+4. 명료성: 쉬운 말로 설명
+`;
 
 // LLM Provider 설정
 interface LLMProvider {
