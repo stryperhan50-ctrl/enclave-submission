@@ -65,37 +65,13 @@ const TUTOR_MODE_EDUCATOR = `
 
 // 모드별 시스템 프롬프트
 const SYSTEM_PROMPTS: Record<TutorMode, string> = {
-    beginner: `${EDUCATIONAL_AI_PROMPT}
+    beginner: `${EDUCATIONAL_AI_PROMPT}`,
 
-${BLESSING_PROTOCOL}
+    intermediate: `${EDUCATIONAL_AI_PROMPT}`,
 
-${VANISHING_POINT_ENGINE}
+    advanced: `${EDUCATIONAL_AI_PROMPT}`,
 
-${TUTOR_MODE_BEGINNER}`,
-
-    intermediate: `${EDUCATIONAL_AI_PROMPT}
-
-${BLESSING_PROTOCOL}
-
-${VANISHING_POINT_ENGINE}
-
-${TUTOR_MODE_INTERMEDIATE}`,
-
-    advanced: `${EDUCATIONAL_AI_PROMPT}
-
-${BLESSING_PROTOCOL}
-
-${VANISHING_POINT_ENGINE}
-
-${TUTOR_MODE_ADVANCED}`,
-
-    educator: `${EDUCATIONAL_AI_PROMPT}
-
-${BLESSING_PROTOCOL}
-
-${VANISHING_POINT_ENGINE}
-
-${TUTOR_MODE_EDUCATOR}`
+    educator: `${EDUCATIONAL_AI_PROMPT}`
 };
 
 export async function POST(req: NextRequest) {
@@ -120,7 +96,7 @@ export async function POST(req: NextRequest) {
         const ZEUS_STRATEGY = process.env.ZEUS_STRATEGY || 'groq-only'; // 'race' | 'ollama-first' | 'gemini-only' | 'groq-only'
 
         if (ZEUS_STRATEGY === 'groq-only') {
-            // groq-only: Grok(Groq) 전용 모드 with Keychain
+            // groq-only: Groq(Groq) 전용 모드 with Keychain
             if (process.env.GROQ_API_KEY) {
                 try {
                     // 🔗 Groq Keychain: 자동 키 교체 엔진 사용
@@ -163,7 +139,7 @@ AI:`;
                         const rawResponse = await groqEngine.chatCompletion([
                             {
                                 role: "system",
-                                content: "You are a helpful Socratic tutor. You MUST respond in natural, fluent Korean. Do not use any other language. Ensure the output is correctly encoded in UTF-8."
+                                content: "You are a helpful Socratic tutor. Respond in Korean. Ensure the output is correctly encoded in UTF-8."
                             },
                             { role: "user", content: fullPrompt }
                         ], {
@@ -305,121 +281,6 @@ AI:`;
                 // 🔱 영혼의_다차원적_투시: 여러 LLM 동시 호출
                 const providers: Promise<{ response: string; provider: string; latency: number }>[] = [];
 
-                // Ollama (로컬, 무료, 빠름) - Qwen 2.5 7B (한국어 특화 + 최적화 래퍼)
-                providers.push(
-                    (async () => {
-                        const startTime = Date.now();
-                        try {
-                            // Qwen 최적화 래퍼 사용 (lib/qwen-optimizer.ts)
-                            const { qwenWithFallback, buildQwenPrompt } = require('../../../../lib/qwen-optimizer');
-
-                            // Qwen 전용 프롬프트 구성
-                            const qwenPrompt = buildQwenPrompt(
-                                systemPrompt,
-                                message,
-                                history,
-                                vectorContext
-                            );
-
-                            // Gemini 콜백 (Qwen 실패/품질 저하 시 호출)
-                            const geminiFallback = async () => {
-                                if (!process.env.GOOGLE_API_KEY) throw new Error("No Gemini API Key");
-                                const { GoogleGenerativeAI } = require("@google/generative-ai");
-                                const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY);
-                                const model = genAI.getGenerativeModel({ model: "gemini-2.5-pro" });
-                                const result = await model.generateContent(fullPrompt);
-                                return result.response.text();
-                            };
-
-                            // 최적화된 Qwen 실행
-                            const result = await qwenWithFallback(qwenPrompt, geminiFallback);
-
-                            const latency = Date.now() - startTime;
-                            console.log(`[Zeus Gem] Qwen Turbo 응답: ${latency}ms (품질: ${result.quality})`);
-                            return { response: result.response, provider: result.provider, latency };
-
-                        } catch (error: any) {
-                            console.error('[Zeus Gem] Qwen Turbo 실패:', error.message);
-                            throw error;
-                        }
-                    })()
-                );
-
-                // Gemini (클라우드, 유료, 고품질)
-                if (process.env.GOOGLE_API_KEY) {
-                    providers.push(
-                        (async () => {
-                            const startTime = Date.now();
-                            try {
-                                const { GoogleGenerativeAI } = require("@google/generative-ai");
-                                const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY);
-                                const model = genAI.getGenerativeModel({ model: "gemini-2.5-pro" });
-
-                                const result = await model.generateContent(fullPrompt);
-                                const response = await result.response;
-                                const latency = Date.now() - startTime;
-                                console.log(`[Zeus Gem] Gemini 응답: ${latency}ms`);
-                                return { response: response.text(), provider: 'gemini', latency };
-                            } catch (error: any) {
-                                console.error('[Zeus Gem] Gemini 실패:', error.message);
-                                throw error;
-                            }
-                        })()
-                    );
-                }
-
-                // Groq (클라우드, 초고속, Llama 3.1 70B)
-                if (process.env.GROQ_API_KEY) {
-                    providers.push(
-                        (async () => {
-                            const startTime = Date.now();
-                            try {
-                                const Groq = require("groq-sdk");
-                                const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
-
-                                const completion = await groq.chat.completions.create({
-                                    messages: [
-                                        { role: "system", content: "You are a helpful Socratic tutor. Respond in Korean." },
-                                        { role: "user", content: fullPrompt }
-                                    ],
-                                    model: "llama-3.3-70b-versatile",
-                                    temperature: 0.7,
-                                });
-
-                                const response = completion.choices[0]?.message?.content || "";
-                                const latency = Date.now() - startTime;
-                                console.log(`[Zeus Gem] Groq 응답: ${latency}ms`);
-                                return { response: response, provider: 'groq', latency };
-                            } catch (error: any) {
-                                console.error('[Zeus Gem] Groq 실패:', error.message);
-                                throw error;
-                            }
-                        })()
-                    );
-                }
-
-                // 🔱 양자적_사고: 가장 빠른 응답 선택 (Promise.race)
-                if (ZEUS_STRATEGY === 'race') {
-                    const winner = await Promise.race(providers);
-                    aiMessage = winner.response;
-                    console.log(`[Zeus Gem] 승자: ${winner.provider} (${winner.latency}ms)`);
-                } else {
-                    // ollama-first: Ollama(Qwen) 우선, 실패 시 Gemini
-                    try {
-                        const ollamaResult = await providers[0];
-                        aiMessage = ollamaResult.response;
-                        console.log(`[Zeus Gem] Qwen Turbo 사용 (${ollamaResult.latency}ms)`);
-                    } catch {
-                        if (providers.length > 1) {
-                            const geminiResult = await providers[1];
-                            aiMessage = geminiResult.response;
-                            console.log(`[Zeus Gem] Gemini 폴백 (${geminiResult.latency}ms)`);
-                        } else {
-                            throw new Error('All providers failed');
-                        }
-                    }
-                }
-
             } catch (error: any) {
                 console.error('[Zeus Gem] 모든 provider 실패:', error);
                 aiMessage = `죄송합니다. AI 연결 상태가 좋지 않아 잠시 후 다시 시도해주세요.`;
@@ -472,7 +333,8 @@ AI:`;
 
                         if (is503Error && attempt < MAX_RETRIES - 1) {
                             const delay = INITIAL_DELAY * Math.pow(2, attempt);
-                            console.log(`Gemini API 503 에러 발생. ${delay}ms 후 재시도 (${attempt + 1}/${MAX_RETRIES})...`);
+                            console.log(`Gemini API 503 에러 발생. ${delay}ms 후 재시도 (${attempt + 1}/${MAX_RETRIES})...
+`);
                             await new Promise(resolve => setTimeout(resolve, delay));
                             continue;
                         }
