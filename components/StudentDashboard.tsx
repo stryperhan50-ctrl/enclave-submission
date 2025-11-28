@@ -52,8 +52,49 @@ export default function StudentDashboard({ user, onLogout }: StudentDashboardPro
             setSelectedMode(deepTutoringMode);
             sessionStorage.removeItem('deep_tutoring_mode');
             setStarted(true);
+        } else {
+            // 3. 이전 세션 복원 시도
+            restoreSession();
         }
     }, []);
+
+    const restoreSession = async () => {
+        try {
+            const response = await fetch(`/api/tutor/session?learnerId=${encodeURIComponent(user.email)}`);
+            const data = await response.json();
+
+            if (data.session) {
+                console.log('Restoring session:', data.session.id);
+                setSessionId(data.session.id);
+                setSelectedMode(data.session.mode as TutorMode);
+
+                // 메시지 복원
+                if (data.session.session_messages && data.session.session_messages.length > 0) {
+                    const sortedMessages = data.session.session_messages
+                        .sort((a: any, b: any) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
+                        .map((msg: any) => ({
+                            id: msg.id,
+                            role: msg.role,
+                            content: msg.content,
+                            timestamp: new Date(msg.created_at),
+                            vector: msg.vectors
+                        }));
+
+                    setMessages(sortedMessages);
+
+                    // 마지막 벡터 상태 복원
+                    const lastAiMsg = sortedMessages.filter((m: Message) => m.role === 'assistant').pop();
+                    if (lastAiMsg?.vector) {
+                        setCurrentVectors(lastAiMsg.vector);
+                    }
+
+                    setStarted(true);
+                }
+            }
+        } catch (error) {
+            console.error('Session restoration failed:', error);
+        }
+    };
 
     const getWelcomeMessage = (mode: TutorMode): string => {
         const messages = {
