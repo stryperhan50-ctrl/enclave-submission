@@ -1,0 +1,7 @@
+# Vercel Ignore
+# 빌드에 포함하지 않을 파일들
+
+JAYDEN_GRIMOIRE.md
+EDUCATIONAL_AI_PROMPT.md
+*.tmp
+*.bak
