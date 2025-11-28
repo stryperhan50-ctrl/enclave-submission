@@ -18,7 +18,7 @@ export class ImmortalGeminiEngine {
     private currentKeyIndex: number;
     private client: GoogleGenerativeAI | null;
 
-    constructor(apiKeys: string[], model: string = "gemini-2.0-flash-exp") {
+    constructor(apiKeys: string[], model: string = "gemini-1.5-flash") {
         if (!apiKeys || apiKeys.length === 0) {
             throw new Error("API keys list cannot be empty.");
         }

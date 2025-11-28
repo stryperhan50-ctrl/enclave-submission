@@ -137,7 +137,7 @@ AI:`;
                 try {
                     // 🔗 Gemini Keychain: 자동 키 교체 엔진 사용
                     const { createGeminiEngine } = require('@/lib/gemini-keychain');
-                    const geminiEngine = createGeminiEngine('gemini-2.0-flash-exp');
+                    const geminiEngine = createGeminiEngine('gemini-1.5-flash');
 
                     const systemPrompt = SYSTEM_PROMPTS[mode as TutorMode] || SYSTEM_PROMPTS.intermediate;
                     const historyText = history.map((msg: any) =>
@@ -162,13 +162,35 @@ ${historyText}
 User: ${message}
 AI:`;
 
-                    const rawResponse = await geminiEngine.generateContent(fullPrompt, {
+                    let rawResponse = await geminiEngine.generateContent(fullPrompt, {
                         systemInstruction: systemPrompt,
                         temperature: 0.7
                     });
 
                     if (!rawResponse) {
-                        throw new Error('Gemini Engine returned null');
+                        console.warn('[Gemini Keychain] Gemini Engine returned null. Attempting fallback to Groq...');
+
+                        if (process.env.GROQ_API_KEY) {
+                            const { createGroqEngine } = require('@/lib/groq-keychain');
+                            const groqEngine = createGroqEngine('llama-3.3-70b-versatile');
+
+                            // Groq용 메시지 포맷 변환
+                            const groqMessages = [
+                                { role: "system", content: systemPrompt },
+                                ...history.map((msg: any) => ({ role: msg.role, content: msg.content })),
+                                { role: "user", content: fullPrompt }
+                            ];
+
+                            rawResponse = await groqEngine.chatCompletion(groqMessages, { temperature: 0.7 });
+
+                            if (rawResponse) {
+                                console.log('[Zeus Strategy] Fallback to Groq successful.');
+                            }
+                        }
+                    }
+
+                    if (!rawResponse) {
+                        throw new Error('All AI Engines failed (Gemini & Groq Fallback)');
                     }
 
                     aiMessage = rawResponse;
@@ -176,6 +198,35 @@ AI:`;
 
                 } catch (error: any) {
                     console.error('[Gemini Keychain] 오류:', error);
+
+                    // 에러 발생 시에도 Groq Fallback 시도 (마지막 보루)
+                    if (process.env.GROQ_API_KEY) {
+                        try {
+                            console.log('[Zeus Strategy] Error caught. Attempting emergency fallback to Groq...');
+                            const { createGroqEngine } = require('@/lib/groq-keychain');
+                            const groqEngine = createGroqEngine('llama-3.3-70b-versatile');
+
+                            // 간단한 프롬프트 재구성
+                            const fallbackPrompt = `
+System: ${SYSTEM_PROMPTS[mode as TutorMode] || SYSTEM_PROMPTS.intermediate}
+User: ${message}
+IMPORTANT: Respond in Korean only.
+`;
+                            const fallbackResponse = await groqEngine.chatCompletion([
+                                { role: "user", content: fallbackPrompt }
+                            ], { temperature: 0.7 });
+
+                            if (fallbackResponse) {
+                                return NextResponse.json({
+                                    response: fallbackResponse,
+                                    vectors: vectors // 기존 벡터 유지
+                                });
+                            }
+                        } catch (fallbackError) {
+                            console.error('Emergency Fallback failed:', fallbackError);
+                        }
+                    }
+
                     return NextResponse.json({ error: 'AI 연결 상태가 좋지 않습니다. 잠시 후 다시 시도해주세요.' }, { status: 503 });
                 }
             } else {

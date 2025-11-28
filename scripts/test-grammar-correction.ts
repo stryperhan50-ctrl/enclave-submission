@@ -2,7 +2,7 @@
 
 console.log('=== CodeSpeedster 지능형 문법 교정 테스트 ===\n');
 
-import { CodeSpeedster } from './lib/code-speedster';
+import { CodeSpeedster } from '../lib/code-speedster';
 
 // 테스트 케이스 1: 조사 누락 (주격)
 const test1 = "학생 공부한다";

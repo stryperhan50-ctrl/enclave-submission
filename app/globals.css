@@ -66,3 +66,19 @@ body {
         transform: translateY(0);
     }
 }
+
+/* APOLLON Refute Page Styles */
+.bg-enclave {
+    /* 어둠 속의 논리적 빛 테마 */
+    background-color: #121212;
+    background-image: radial-gradient(circle at center, #1f2937 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+.text-revelator {
+    color: #818cf8;
+}
+
+.border-revelator {
+    border-color: #4f46e5;
+}

@@ -124,6 +124,7 @@ socrates/
 │   │   │   └── message/route.ts       # 메시지 관리
 │   │   └── refute/route.ts            # 논박 엔진 (APOLLON SCE)
 │   ├── diagnostic/page.tsx            # 학습 진단 페이지
+│   ├── refute/page.tsx                # 논박 엔진 페이지 (New)
 │   ├── globals.css
 │   ├── layout.tsx
 │   └── page.tsx                       # 메인 페이지
@@ -143,6 +144,14 @@ socrates/
 │   ├── llm-providers.ts               # LLM 프로바이더
 │   ├── qwen-optimizer.ts              # Qwen 최적화
 │   └── supabase.ts                    # Supabase 클라이언트
+├── scripts/                           # 유틸리티 스크립트 (New)
+│   ├── debug-models.js
+│   ├── env-example.sh
+│   └── test-grammar-correction.ts
+├── reference/                         # 레거시/참조 파일 (New)
+│   ├── socrates-landing.html
+│   └── refute.html
+├── public/                            # 정적 자산 (New)
 ├── context/
 │   └── AuthContext.tsx                # 인증 컨텍스트
 ├── types/
