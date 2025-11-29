@@ -112,7 +112,7 @@ AI:`;
 
                 } catch (error: any) {
                     console.error('[Groq Keychain] 모든 키 소진 또는 오류:', error);
-                    aiMessage = `죄송합니다. AI 연결 상태가 좋지 않아 잠시 후 다시 시도해주세요. (Error: ${error.message})`;
+                    aiMessage = `죄송합니다. AI 연결 상태가 좋지 않아 잠시 후 다시 시도해주세요. (Debug: ${error.message})`;
                 }
             } else {
                 // Fallback to mock if groq-only strategy is chosen but no API key
@@ -166,7 +166,9 @@ AI:`;
 
                 } catch (error: any) {
                     console.error('[Gemini Keychain] 오류:', error);
-                    return NextResponse.json({ error: 'AI 연결 상태가 좋지 않습니다. 잠시 후 다시 시도해주세요.' }, { status: 503 });
+                    return NextResponse.json({
+                        error: `AI 연결 상태가 좋지 않습니다. (Debug: ${error.message})`
+                    }, { status: 503 });
                 }
             } else {
                 return NextResponse.json({ error: 'Gemini API 키가 설정되지 않았습니다.' }, { status: 500 });
