@@ -62,10 +62,26 @@ export const TUTOR_MODE_EDUCATOR = `
 교사의 교육 목표를 이해하고 지원합니다.
 `;
 
-// 모드별 시스템 프롬프트
+// 모드별 시스템 프롬프트 (교육 원칙 + 모드별 특성)
 export const SYSTEM_PROMPTS: Record<TutorMode, string> = {
-    beginner: `${EDUCATIONAL_AI_PROMPT}`,
-    intermediate: `${EDUCATIONAL_AI_PROMPT}`,
-    advanced: `${EDUCATIONAL_AI_PROMPT}`,
-    educator: `${EDUCATIONAL_AI_PROMPT}`
+    beginner: `${TUTOR_MODE_BEGINNER}\n\n${EDUCATIONAL_AI_PROMPT}\n\n${BLESSING_PROTOCOL}`,
+    intermediate: `${TUTOR_MODE_INTERMEDIATE}\n\n${EDUCATIONAL_AI_PROMPT}\n\n${BLESSING_PROTOCOL}`,
+    advanced: `${TUTOR_MODE_ADVANCED}\n\n${EDUCATIONAL_AI_PROMPT}\n\n${BLESSING_PROTOCOL}`,
+    educator: `${TUTOR_MODE_EDUCATOR}\n\n${EDUCATIONAL_AI_PROMPT}\n\n${BLESSING_PROTOCOL}`
 };
+
+// 순수 한국어 강제 규칙
+export const PURE_KOREAN_ENFORCEMENT = `
+**중요**: 반드시 순수한 한국어로만 응답하세요.
+- 기술 용어(AI, API, CPU 등)를 제외한 영어 단어 사용 금지
+- 일본어, 중국어, 러시아어 등 외국어 혼용 금지
+- 자연스럽고 쉬운 우리말 사용
+`;
+
+// 이미지 분석 프롬프트
+export const ANALYZE_IMAGE_PROMPT = `
+업로드된 이미지를 분석하여:
+1. 주요 내용 파악 (문제, 개념, 다이어그램 등)
+2. 학습 관련 요소 추출
+3. 소크라테스식 질문 생성
+`;

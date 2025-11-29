@@ -25,11 +25,12 @@ export async function POST(req: NextRequest) {
         const ZEUS_STRATEGY = process.env.ZEUS_STRATEGY || 'groq-only'; // 'race' | 'ollama-first' | 'gemini-only' | 'groq-only'
 
         if (ZEUS_STRATEGY === 'groq-only') {
-            // groq-only: Groq(Groq) 전용 모드 with Keychain
+            // groq-only: Groq 전용 모드 with Keychain
             if (process.env.GROQ_API_KEY) {
                 try {
                     // 🔗 Groq Keychain: 자동 키 교체 엔진 사용
                     const { createGroqEngine } = require('@/lib/groq-keychain');
+                    const { PURE_KOREAN_ENFORCEMENT } = require('@/constants/prompt-templates');
                     const groqEngine = createGroqEngine('llama-3.3-70b-versatile');
 
                     const systemPrompt = SYSTEM_PROMPTS[mode as TutorMode] || SYSTEM_PROMPTS.intermediate;
@@ -37,17 +38,9 @@ export async function POST(req: NextRequest) {
                         `${msg.role === 'user' ? 'User' : 'AI'}: ${msg.content}`
                     ).join('\n');
 
-                    let fullPrompt = `
-${systemPrompt}
-
-[추가 지침]
-- 사용자의 인사("안녕", "반가워" 등)에는 자연스럽게 인사로 답하고, 오늘 무엇을 배우고 싶은지 물어보세요.
-- 엉뚱한 소리를 하지 말고, 대화의 맥락(Context)을 파악하세요.
-- 이전 대화 내용을 기억하고 이어가세요.
-- LaTeX 문법($, \\rightarrow 등)을 절대 사용하지 마세요. 모든 수식과 기호는 일반 텍스트로 표현하세요.
-- **반드시 한국어로만 응답하세요.** (English is strictly forbidden in response)
-- **영어 단어 혼용 금지**: 'tng', 'and' 같은 영어 단어를 문장 중간에 섞어 쓰지 마세요. 기술 용어(API, CPU 등)만 예외적으로 허용합니다.
-- 이상한 문자나 깨진 글자가 포함되지 않도록 주의하세요.
+                    // 프롬프트 구성 (중앙화된 상수 사용)
+                    const fullPrompt = `
+${PURE_KOREAN_ENFORCEMENT}
 
 [현재 학습자 상태]
 ${vectorContext}
@@ -68,7 +61,7 @@ AI:`;
                         const rawResponse = await groqEngine.chatCompletion([
                             {
                                 role: "system",
-                                content: "You are a helpful Socratic tutor. Respond in Korean. Ensure the output is correctly encoded in UTF-8."
+                                content: systemPrompt
                             },
                             { role: "user", content: fullPrompt }
                         ], {
@@ -91,7 +84,6 @@ AI:`;
                                 if (validation.detectedLanguage !== 'kor' && validation.detectedLanguage !== 'eng' && validation.detectedLanguage !== 'und') {
                                     console.log('⚠️ 잘못된 언어 감지됨. 재시도합니다.');
                                     retryCount++;
-                                    fullPrompt += "\n\nIMPORTANT: The previous response was in the wrong language. You MUST respond in KOREAN only.";
                                     continue;
                                 }
 
@@ -100,14 +92,13 @@ AI:`;
                                 if (mixedCheck.hasMixed) {
                                     console.log('⚠️ 혼합 언어(영어 잡음) 감지됨. 재시도합니다.', mixedCheck.invalidWords);
                                     retryCount++;
-                                    fullPrompt += `\n\nIMPORTANT: The previous response contained mixed English words (${mixedCheck.invalidWords.join(', ')}). Please translate them to Korean or remove them. Only use standard technical terms.`;
                                     continue;
                                 }
                             }
 
                             // 응답 최적화 (외국어 문자 제거)
                             aiMessage = CodeSpeedster.optimize(rawResponse);
-                            console.log(`[Groq Keychain] 응답 성공 (사용 키: ${groqEngine.getCurrentKeyIndex() + 1}/${groqEngine.getCurrentKeyIndex() + groqEngine.getRemainingKeys()})`);
+                            console.log(`[Groq Keychain] 응답 성공 (키: ${groqEngine.getCurrentKeyIndex() + 1})`);
                             isValidResponse = true;
                         }
                     }
@@ -137,6 +128,7 @@ AI:`;
                 try {
                     // 🔗 Gemini Keychain: 자동 키 교체 엔진 사용
                     const { createGeminiEngine } = require('@/lib/gemini-keychain');
+                    const { PURE_KOREAN_ENFORCEMENT } = require('@/constants/prompt-templates');
                     const geminiEngine = createGeminiEngine('gemini-1.5-flash');
 
                     const systemPrompt = SYSTEM_PROMPTS[mode as TutorMode] || SYSTEM_PROMPTS.intermediate;
@@ -144,14 +136,9 @@ AI:`;
                         `${msg.role === 'user' ? 'User' : 'AI'}: ${msg.content}`
                     ).join('\n');
 
+                    // 프롬프트 구성 (중앙화된 상수 사용)
                     const fullPrompt = `
-[추가 지침]
-- 사용자의 인사("안녕", "반가워" 등)에는 자연스럽게 인사로 답하고, 오늘 무엇을 배우고 싶은지 물어보세요.
-- 엉뚱한 소리를 하지 말고, 대화의 맥락(Context)을 파악하세요.
-- 이전 대화 내용을 기억하고 이어가세요.
-- LaTeX 문법($, \\rightarrow 등)을 절대 사용하지 마세요. 모든 수식과 기호는 일반 텍스트로 표현하세요.
-- **반드시 한국어로만 응답하세요.** (English is strictly forbidden in response)
-- 이상한 문자나 깨진 글자가 포함되지 않도록 주의하세요.
+${PURE_KOREAN_ENFORCEMENT}
 
 [현재 학습자 상태]
 ${vectorContext}
@@ -194,7 +181,7 @@ AI:`;
                     }
 
                     aiMessage = rawResponse;
-                    console.log(`[Gemini Keychain] 응답 생성 완료 (키: ${geminiEngine.getCurrentKeyIndex() + 1}/${geminiEngine.getCurrentKeyIndex() + geminiEngine.getRemainingKeys()})`);
+                    console.log(`[Gemini Keychain] 응답 생성 완료 (키: ${geminiEngine.getCurrentKeyIndex() + 1})`);
 
                 } catch (error: any) {
                     console.error('[Gemini Keychain] 오류:', error);
@@ -206,15 +193,13 @@ AI:`;
                             const { createGroqEngine } = require('@/lib/groq-keychain');
                             const groqEngine = createGroqEngine('llama-3.3-70b-versatile');
 
-                            // 간단한 프롬프트 재구성
-                            const fallbackPrompt = `
-System: ${SYSTEM_PROMPTS[mode as TutorMode] || SYSTEM_PROMPTS.intermediate}
-User: ${message}
-IMPORTANT: Respond in Korean only.
-`;
-                            const fallbackResponse = await groqEngine.chatCompletion([
-                                { role: "user", content: fallbackPrompt }
-                            ], { temperature: 0.7 });
+                            const fallbackMessages = [
+                                { role: "system", content: SYSTEM_PROMPTS[mode as TutorMode] || SYSTEM_PROMPTS.intermediate },
+                                ...history.map((msg: any) => ({ role: msg.role, content: msg.content })),
+                                { role: "user", content: message }
+                            ];
+
+                            const fallbackResponse = await groqEngine.chatCompletion(fallbackMessages, { temperature: 0.7 });
 
                             if (fallbackResponse) {
                                 return NextResponse.json({
