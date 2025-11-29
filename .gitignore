@@ -69,9 +69,9 @@ EDUCATIONAL_AI_PROMPT.md
 **/meta-hestia*.ts
 **/prompt-security*.md
 
-# 독점 키체인 로직 보호
-lib/gemini-keychain.ts
-lib/groq-keychain.ts
+# 독점 키체인 로직 보호 (로컬에만 보관)
+# lib/gemini-keychain.ts
+# lib/groq-keychain.ts
 
 # ⚠️ GitHub 공개 전 수동 작업 필수:
 # 다음 파일들에서 독점 프롬프트 제거 또는 더미로 교체:
