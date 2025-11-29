@@ -382,8 +382,9 @@ function Header({ user, onLogout, showMobileMenu, setShowMobileMenu }: {
                             <Icon className="text-white" size={28} />
                         </div>
                         <div>
-                            <h1 className="text-xl font-bold text-gray-900">
+                            <h1 className="text-xl font-bold text-gray-900 flex items-center gap-2">
                                 엔클레이브 AI
+                                <span className="bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-full border border-red-200">BETA</span>
                             </h1>
                             <p className="text-xs text-gray-600">
                                 {roleNames[role] || '사용자'} 대시보드

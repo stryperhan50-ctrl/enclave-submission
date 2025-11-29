@@ -37,16 +37,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // 초기 세션 확인
     checkUser();
 
-    // 안전장치: 5초 후에도 로딩 중이면 강제로 로딩 종료
+    // 안전장치: 1초 후에도 로딩 중이면 강제로 로딩 종료
     const timer = setTimeout(() => {
       setLoading((prev) => {
         if (prev) {
-          console.warn('AuthContext: Loading timed out, forcing loading=false');
+          console.warn('AuthContext: Loading timed out (1s), forcing loading=false');
           return false;
         }
         return prev;
       });
-    }, 5000);
+    }, 1000);
 
     // 인증 상태 변경 구독
     const { data: authListener } = supabase.auth.onAuthStateChange(

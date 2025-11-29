@@ -10,18 +10,18 @@
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 
-# Google Gemini API
+# Google Gemini API (Primary)
 GOOGLE_API_KEY=
 GOOGLE_API_KEY_2=
 GOOGLE_API_KEY_3=
 GOOGLE_API_KEY_4=
 
-# Groq API
+# Groq API (Fallback)
 GROQ_API_KEY=
 GROQ_API_KEY_2=
 
-# Zeus Strategy
-ZEUS_STRATEGY=race
+# Zeus Strategy (Recommended)
+ZEUS_STRATEGY=gemini-only
 ```
 
 ### 2. GitHub 리포지토리 확인

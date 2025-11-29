@@ -9,11 +9,30 @@ NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key-here
 
 # =============================================
-# Anthropic Claude API
+# Google Gemini API (Primary)
 # =============================================
 
-# Claude API Key (서버 사이드만)
-ANTHROPIC_API_KEY=sk-ant-your-key-here
+# Gemini API Keys (Keychain Rotation)
+GOOGLE_API_KEY=AIzaSy...
+GOOGLE_API_KEY_2=AIzaSy...
+GOOGLE_API_KEY_3=AIzaSy...
+GOOGLE_API_KEY_4=AIzaSy...
+
+# =============================================
+# Groq API (Fallback)
+# =============================================
+
+# Groq API Keys (Keychain Rotation)
+GROQ_API_KEY=gsk_...
+# GROQ_API_KEY=gsk_...
+# GROQ_API_KEY_2=gsk_...
+
+# =============================================
+# AI Strategy Configuration
+# =============================================
+
+# Zeus Gem Strategy: 'gemini-only' (Recommended) | 'groq-only' | 'race'
+ZEUS_STRATEGY=gemini-only
 
 # =============================================
 # 애플리케이션 설정
@@ -24,6 +43,14 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 
 # 환경 (development, production)
 NODE_ENV=development
+
+# =============================================
+# Vercel 배포 체크리스트
+# =============================================
+
+# 1. Vercel Dashboard -> Settings -> Environment Variables
+# 2. 위 변수들을 모두 추가 (특히 GOOGLE_API_KEY 1~4 필수)
+# 3. ZEUS_STRATEGY는 'gemini-only'로 설정
 
 # =============================================
 # Supabase 설정 가이드

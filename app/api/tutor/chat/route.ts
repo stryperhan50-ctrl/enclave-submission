@@ -24,6 +24,9 @@ export async function POST(req: NextRequest) {
         // 여러 LLM을 동시에 호출하고 가장 빠른 응답 사용
         const ZEUS_STRATEGY = process.env.ZEUS_STRATEGY || 'groq-only'; // 'race' | 'ollama-first' | 'gemini-only' | 'groq-only'
 
+        console.log(`[Chat API] Strategy: ${ZEUS_STRATEGY}`);
+        console.log(`[Chat API] Gemini Key Present: ${!!process.env.GOOGLE_API_KEY}`);
+
         if (ZEUS_STRATEGY === 'groq-only') {
             // groq-only: Groq 전용 모드 with Keychain
             if (process.env.GROQ_API_KEY) {
@@ -129,7 +132,7 @@ AI:`;
                     // 🔗 Gemini Keychain: 자동 키 교체 엔진 사용
                     const { createGeminiEngine } = require('@/lib/gemini-keychain');
                     const { PURE_KOREAN_ENFORCEMENT } = require('@/constants/prompt-templates');
-                    const geminiEngine = createGeminiEngine('gemini-1.5-flash');
+                    const geminiEngine = createGeminiEngine('gemini-2.5-flash-preview-09-2025');
 
                     const systemPrompt = SYSTEM_PROMPTS[mode as TutorMode] || SYSTEM_PROMPTS.intermediate;
                     const historyText = history.map((msg: any) =>
@@ -155,29 +158,7 @@ AI:`;
                     });
 
                     if (!rawResponse) {
-                        console.warn('[Gemini Keychain] Gemini Engine returned null. Attempting fallback to Groq...');
-
-                        if (process.env.GROQ_API_KEY) {
-                            const { createGroqEngine } = require('@/lib/groq-keychain');
-                            const groqEngine = createGroqEngine('llama-3.3-70b-versatile');
-
-                            // Groq용 메시지 포맷 변환
-                            const groqMessages = [
-                                { role: "system", content: systemPrompt },
-                                ...history.map((msg: any) => ({ role: msg.role, content: msg.content })),
-                                { role: "user", content: fullPrompt }
-                            ];
-
-                            rawResponse = await groqEngine.chatCompletion(groqMessages, { temperature: 0.7 });
-
-                            if (rawResponse) {
-                                console.log('[Zeus Strategy] Fallback to Groq successful.');
-                            }
-                        }
-                    }
-
-                    if (!rawResponse) {
-                        throw new Error('All AI Engines failed (Gemini & Groq Fallback)');
+                        throw new Error('Gemini Engine returned null (No Fallback Allowed)');
                     }
 
                     aiMessage = rawResponse;
@@ -185,146 +166,15 @@ AI:`;
 
                 } catch (error: any) {
                     console.error('[Gemini Keychain] 오류:', error);
-
-                    // 에러 발생 시에도 Groq Fallback 시도 (마지막 보루)
-                    if (process.env.GROQ_API_KEY) {
-                        try {
-                            console.log('[Zeus Strategy] Error caught. Attempting emergency fallback to Groq...');
-                            const { createGroqEngine } = require('@/lib/groq-keychain');
-                            const groqEngine = createGroqEngine('llama-3.3-70b-versatile');
-
-                            const fallbackMessages = [
-                                { role: "system", content: SYSTEM_PROMPTS[mode as TutorMode] || SYSTEM_PROMPTS.intermediate },
-                                ...history.map((msg: any) => ({ role: msg.role, content: msg.content })),
-                                { role: "user", content: message }
-                            ];
-
-                            const fallbackResponse = await groqEngine.chatCompletion(fallbackMessages, { temperature: 0.7 });
-
-                            if (fallbackResponse) {
-                                return NextResponse.json({
-                                    response: fallbackResponse,
-                                    vectors: vectors // 기존 벡터 유지
-                                });
-                            }
-                        } catch (fallbackError) {
-                            console.error('Emergency Fallback failed:', fallbackError);
-                        }
-                    }
-
                     return NextResponse.json({ error: 'AI 연결 상태가 좋지 않습니다. 잠시 후 다시 시도해주세요.' }, { status: 503 });
                 }
             } else {
                 return NextResponse.json({ error: 'Gemini API 키가 설정되지 않았습니다.' }, { status: 500 });
             }
-        } else if (ZEUS_STRATEGY === 'race' || ZEUS_STRATEGY === 'ollama-first') {
-            try {
-                // 프롬프트 구성
-                const systemPrompt = SYSTEM_PROMPTS[mode as TutorMode] || SYSTEM_PROMPTS.intermediate;
-                const historyText = history.map((msg: any) =>
-                    `${msg.role === 'user' ? 'User' : 'AI'}: ${msg.content}`
-                ).join('\n');
-
-                const fullPrompt = `
-${systemPrompt}
-
-[추가 지침]
-- 사용자의 인사("안녕", "반가워" 등)에는 자연스럽게 인사로 답하고, 오늘 무엇을 배우고 싶은지 물어보세요.
-- 엉뚱한 소리를 하지 말고, 대화의 맥락(Context)을 파악하세요.
-- 이전 대화 내용을 기억하고 이어가세요.
-- LaTeX 문법($, \\rightarrow 등)을 절대 사용하지 마세요. 모든 수식과 기호는 일반 텍스트로 표현하세요.
-
-[현재 학습자 상태]
-${vectorContext}
-
-[대화 기록]
-${historyText}
-
-User: ${message}
-AI:`;
-
-                // 🔱 영혼의_다차원적_투시: 여러 LLM 동시 호출
-                const providers: Promise<{ response: string; provider: string; latency: number }>[] = [];
-
-            } catch (error: any) {
-                console.error('[Zeus Gem] 모든 provider 실패:', error);
-                aiMessage = `죄송합니다. AI 연결 상태가 좋지 않아 잠시 후 다시 시도해주세요.`;
-            }
         } else {
-            // gemini-only: 기존 Gemini 전용 (재시도 로직 포함)
-            if (process.env.GOOGLE_API_KEY) {
-                const MAX_RETRIES = 3;
-                const INITIAL_DELAY = 1000;
-
-                let lastError: any = null;
-
-                for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
-                    try {
-                        const { GoogleGenerativeAI } = require("@google/generative-ai");
-                        const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY);
-                        const model = genAI.getGenerativeModel({ model: "gemini-2.5-pro" });
-
-                        const systemPrompt = SYSTEM_PROMPTS[mode as TutorMode] || SYSTEM_PROMPTS.intermediate;
-                        const historyText = history.map((msg: any) =>
-                            `${msg.role === 'user' ? 'User' : 'AI'}: ${msg.content}`
-                        ).join('\n');
-
-                        const fullPrompt = `
-${systemPrompt}
-
-[추가 지침]
-- 사용자의 인사("안녕", "반가워" 등)에는 자연스럽게 인사로 답하고, 오늘 무엇을 배우고 싶은지 물어보세요.
-- 엉뚱한 소리를 하지 말고, 대화의 맥락(Context)을 파악하세요.
-- 이전 대화 내용을 기억하고 이어가세요.
-- LaTeX 문법($, \\rightarrow 등)을 절대 사용하지 마세요. 모든 수식과 기호는 일반 텍스트로 표현하세요.
-
-[현재 학습자 상태]
-${vectorContext}
-
-[대화 기록]
-${historyText}
-
-User: ${message}
-AI:`;
-
-                        const result = await model.generateContent(fullPrompt);
-                        const response = await result.response;
-                        aiMessage = response.text();
-                        break;
-
-                    } catch (apiError: any) {
-                        lastError = apiError;
-                        const is503Error = apiError.message?.includes('503') || apiError.message?.includes('overloaded');
-
-                        if (is503Error && attempt < MAX_RETRIES - 1) {
-                            const delay = INITIAL_DELAY * Math.pow(2, attempt);
-                            console.log(`Gemini API 503 에러 발생. ${delay}ms 후 재시도 (${attempt + 1}/${MAX_RETRIES})...
-`);
-                            await new Promise(resolve => setTimeout(resolve, delay));
-                            continue;
-                        }
-
-                        console.error('Gemini API Error Details:', {
-                            message: apiError.message,
-                            stack: apiError.stack,
-                            cause: apiError.cause,
-                            attempt: attempt + 1
-                        });
-
-                        aiMessage = `죄송합니다. AI 연결 상태가 좋지 않아 잠시 후 다시 시도해주세요. (API Error: ${apiError.message})`;
-                    }
-                }
-            } else {
-                // Fallback to mock if gemini-only strategy is chosen but no API key
-                const mocks = {
-                    beginner: "좋은 질문이에요! 천천히 같이 생각해봐요. 이 부분에서 어떤 느낌이 드나요?",
-                    intermediate: "흥미로운 접근이네요! 왜 그렇게 생각했는지 설명해줄 수 있나요?",
-                    advanced: "정말 그럴까요? 반례는 없나요?",
-                    educator: "선생님이 수업 시간에 비슷한 예제 보여주셨나요?"
-                };
-                aiMessage = mocks[mode as TutorMode] || "생각해볼 만한 주제네요.";
-                await new Promise(resolve => setTimeout(resolve, 1000));
-            }
+            // Unknown strategy or fallback
+            console.warn(`Unknown ZEUS_STRATEGY: ${ZEUS_STRATEGY}. Defaulting to error.`);
+            return NextResponse.json({ error: 'Invalid AI Strategy Configuration' }, { status: 500 });
         }
 
         // 응답 분석하여 벡터 업데이트 제안
@@ -335,7 +185,15 @@ AI:`;
             vectors: suggestedVectors
         });
 
-    } catch (error) {
+    } catch (error: any) {
+        try {
+            const fs = require('fs');
+            const path = require('path');
+            const logPath = path.join(process.cwd(), 'debug-chat.log');
+            fs.appendFileSync(logPath, `[${new Date().toISOString()}] Error: ${error.message}\n${error.stack}\n`);
+        } catch (e) {
+            console.error('Failed to write log file:', e);
+        }
         console.error('Chat API Error:', error);
         return NextResponse.json(
             { error: '응답 생성 중 오류가 발생했습니다' },

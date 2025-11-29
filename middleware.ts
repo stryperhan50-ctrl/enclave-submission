@@ -59,7 +59,7 @@ export async function middleware(request: NextRequest) {
     } = await supabase.auth.getUser()
 
     // 로그인하지 않은 사용자는 랜딩 페이지만 접근 가능
-    if (!user && !request.nextUrl.pathname.startsWith('/api') && request.nextUrl.pathname !== '/') {
+    if (!user && !request.nextUrl.pathname.startsWith('/api') && request.nextUrl.pathname !== '/' && request.nextUrl.pathname !== '/diagnostic') {
         return NextResponse.redirect(new URL('/', request.url))
     }
 

@@ -46,8 +46,11 @@ export default function LandingPage({ onStart }: LandingPageProps) {
                 <div className="max-w-6xl mx-auto relative z-10">
                     <div className="text-center mb-12 slide-up">
                         <div className="inline-block mb-6">
-                            <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center text-6xl socrates-shadow">
+                            <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center text-6xl socrates-shadow relative">
                                 🧠
+                                <span className="absolute -top-2 -right-4 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full animate-bounce">
+                                    BETA
+                                </span>
                             </div>
                         </div>
 

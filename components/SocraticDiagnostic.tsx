@@ -228,7 +228,9 @@ const SocraticDiagnostic = () => {
         if (result.level === 'Master') targetMode = 'educator';
 
         sessionStorage.setItem('deep_tutoring_mode', targetMode);
-        router.push('/');
+        // router.push('/') 대신 window.location.href를 사용하여 페이지를 완전히 새로고침
+        // 이렇게 해야 app/page.tsx의 useEffect가 확실하게 실행되어 sessionStorage를 감지함
+        window.location.href = '/';
     };
 
     return (
@@ -238,7 +240,10 @@ const SocraticDiagnostic = () => {
                 {/* Header */}
                 <div className="bg-gradient-to-r from-indigo-600 to-purple-600 p-8 text-center">
                     <div className="text-5xl mb-3">🧠</div>
-                    <h1 className="text-3xl font-bold text-white mb-2">엔클레이브 학습 진단</h1>
+                    <h1 className="text-3xl font-bold text-white mb-2 flex items-center justify-center gap-3">
+                        엔클레이브 학습 진단
+                        <span className="bg-white/20 text-white text-sm px-3 py-1 rounded-full backdrop-blur-sm border border-white/30">BETA</span>
+                    </h1>
                     <p className="text-indigo-100">AI 시대, 진짜 생각하는 힘 측정</p>
                 </div>
 

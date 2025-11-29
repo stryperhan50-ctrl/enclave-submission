@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 import { useAuth } from '@/context/AuthContext';
 import IntegratedPlatform from '@/components/IntegratedPlatform';
@@ -11,11 +11,25 @@ export default function Page() {
 
     const [showLogin, setShowLogin] = useState(false);
 
+    // 진단 결과나 이미지 업로드가 있으면 자동으로 로그인 화면 표시
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            const hasDiagnostic = sessionStorage.getItem('deep_tutoring_mode');
+            const hasUpload = sessionStorage.getItem('pending_image_upload');
+            if (hasDiagnostic || hasUpload) {
+                setShowLogin(true);
+            }
+        }
+    }, []);
+
     // 로그아웃 시 랜딩 페이지로 돌아가도록 설정
-    if (!user && showLogin) {
-        // This is a render-time side effect which is not ideal, but useEffect might cause a flash.
-        // Better to use useEffect.
-    }
+    useEffect(() => {
+        if (!user && showLogin) {
+            // 로그아웃 직후에는 랜딩 페이지로 리셋하지 않음 (사용자가 의도적으로 로그인 화면에 있을 수 있음)
+            // 하지만 여기서는 명시적인 로그아웃 처리가 AuthContext에서 리다이렉트로 처리되므로
+            // 이 로직은 크게 필요 없을 수 있으나, 안전장치로 유지
+        }
+    }, [user, showLogin]);
 
     // 로딩 중일 때
     if (loading) {
