@@ -8,8 +8,6 @@ FOR INSERT
 WITH CHECK (student_id IS NULL);
 
 -- 2. Allow SELECT for anonymous sessions (where student_id is NULL)
--- Note: This allows anyone to read any anonymous session if they know the ID.
--- Since UUIDs are hard to guess, this is acceptable for now.
 CREATE POLICY "Allow anonymous session select"
 ON learning_sessions
 FOR SELECT
@@ -20,3 +18,24 @@ CREATE POLICY "Allow anonymous session update"
 ON learning_sessions
 FOR UPDATE
 USING (student_id IS NULL);
+
+-- 4. Allow INSERT for anonymous session messages
+-- We allow inserting messages if the parent session has student_id IS NULL
+CREATE POLICY "Allow anonymous message creation"
+ON session_messages
+FOR INSERT
+WITH CHECK (
+  session_id IN (
+    SELECT id FROM learning_sessions WHERE student_id IS NULL
+  )
+);
+
+-- 5. Allow SELECT for anonymous session messages
+CREATE POLICY "Allow anonymous message select"
+ON session_messages
+FOR SELECT
+USING (
+  session_id IN (
+    SELECT id FROM learning_sessions WHERE student_id IS NULL
+  )
+);
