@@ -2,18 +2,18 @@
 // Supabase 클라이언트 & 헬퍼 함수
 // =============================================
 
-import { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import { createBrowserClient } from '@supabase/ssr';
 
 // 환경 변수
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
-// Supabase 클라이언트 (클라이언트 사이드용)
-export const supabase = createSupabaseClient(supabaseUrl, supabaseAnonKey);
+// Supabase 클라이언트 (클라이언트 사이드용 - HTTP 쿠키 기반)
+export const supabase = createBrowserClient(supabaseUrl, supabaseAnonKey);
 
 // 클라이언트용 Supabase 인스턴스 생성 함수
 export function createClient() {
-  return createSupabaseClient(supabaseUrl, supabaseAnonKey);
+  return createBrowserClient(supabaseUrl, supabaseAnonKey);
 }
 
 // =============================================
