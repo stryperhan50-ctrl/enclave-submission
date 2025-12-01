@@ -1,73 +1,5 @@
-import React, { useState } from 'react';
-import { Trophy, Star, Zap, Target, Award, TrendingUp, Flame, Crown, Lock, Check, Clock, MessageSquare } from 'lucide-react';
-
-// 뱃지 정의
-const BADGES = [
-    {
-        id: 'first_session',
-        name: '첫 걸음',
-        desc: '첫 학습 세션 완료',
-        icon: '🎯',
-        rarity: 'common',
-        unlocked: true
-    },
-    {
-        id: 'week_streak',
-        name: '일주일 연속',
-        desc: '7일 연속 학습',
-        icon: '🔥',
-        rarity: 'rare',
-        unlocked: true
-    },
-    {
-        id: 'question_master',
-        name: '질문왕',
-        desc: '100개 질문 완료',
-        icon: '❓',
-        rarity: 'rare',
-        unlocked: false
-    },
-    {
-        id: 'deep_thinker',
-        name: '깊은 사색가',
-        desc: '고급 모드 10회 완료',
-        icon: '🧠',
-        rarity: 'epic',
-        unlocked: false
-    },
-    {
-        id: 'socrates_spirit',
-        name: '엔클레이브의 영혼',
-        desc: '스스로 질문하기 시작함',
-        icon: '👑',
-        rarity: 'legendary',
-        unlocked: false
-    },
-    {
-        id: 'subject_master',
-        name: '과목 마스터',
-        desc: '한 과목 20회 학습',
-        icon: '📚',
-        rarity: 'epic',
-        unlocked: false
-    },
-    {
-        id: 'perfect_understanding',
-        name: '완벽한 이해',
-        desc: '이해도 90% 이상 10회',
-        icon: '💎',
-        rarity: 'legendary',
-        unlocked: false
-    },
-    {
-        id: 'early_bird',
-        name: '일찍 일어나는 새',
-        desc: '오전 7시 전 학습 5회',
-        icon: '🌅',
-        rarity: 'rare',
-        unlocked: true
-    }
-];
+import React, { useState, useEffect } from 'react';
+import { Trophy, Star, Zap, Target, Award, TrendingUp, Flame, Crown, Lock, Check, Clock, MessageSquare, Loader2 } from 'lucide-react';
 
 // 레벨 정의
 const LEVELS = [
@@ -83,64 +15,110 @@ const LEVELS = [
     { level: 10, name: '전설의 엔클레이브', xp: 5500, color: 'text-yellow-600' }
 ];
 
-// 도전과제
-const CHALLENGES = [
-    {
-        id: 'daily_goal',
-        name: '오늘의 목표',
-        desc: '30분 학습하기',
-        progress: 25,
-        max: 30,
-        xp: 50,
-        type: 'daily'
-    },
-    {
-        id: 'weekly_sessions',
-        name: '주간 미션',
-        desc: '이번 주 5회 학습',
-        progress: 3,
-        max: 5,
-        xp: 200,
-        type: 'weekly'
-    },
-    {
-        id: 'understanding_challenge',
-        name: '완벽한 이해',
-        desc: '이해도 85% 이상 달성',
-        progress: 78,
-        max: 85,
-        xp: 100,
-        type: 'challenge'
-    },
-    {
-        id: 'question_streak',
-        name: '질문 연속',
-        desc: '15개 질문에 답하기',
-        progress: 12,
-        max: 15,
-        xp: 75,
-        type: 'challenge'
-    }
-];
+interface Badge {
+    id: string;
+    name: string;
+    description: string;
+    icon: string;
+    rarity: string;
+    unlocked: boolean;
+    unlocked_at?: string | null;
+}
 
-// Mock 사용자 데이터
-const mockUser = {
-    name: '김학생',
-    currentXP: 850,
-    currentLevel: 3,
-    streak: 7,
-    totalSessions: 24,
-    totalQuestions: 156,
-    achievements: 8
-};
+interface Challenge {
+    id: string;
+    name: string;
+    desc: string;
+    progress: number;
+    max: number;
+    xp: number;
+    type: string;
+    completed: boolean;
+}
+
+interface UserStats {
+    current_xp: number;
+    current_level: number;
+    total_xp: number;
+    streak_days: number;
+    total_sessions: number;
+    total_questions: number;
+    achievements_count: number;
+}
 
 export default function GamificationSystem() {
-    const [activeTab, setActiveTab] = useState<'overview' | 'badges' | 'challenges' | 'guide'>('overview');
+    const [activeTab, setActiveTab] = useState<'overview' | 'badges' | 'challenges' | 'levels' | 'guide'>('overview');
+    const [userStats, setUserStats] = useState<UserStats | null>(null);
+    const [badges, setBadges] = useState<Badge[]>([]);
+    const [challenges, setChallenges] = useState<Challenge[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
 
-    const currentLevelData = LEVELS.find(l => l.level === mockUser.currentLevel)!;
-    const nextLevelData = LEVELS.find(l => l.level === mockUser.currentLevel + 1);
+    useEffect(() => {
+        loadGamificationData();
+    }, []);
+
+    const loadGamificationData = async () => {
+        setIsLoading(true);
+        setError(null);
+
+        try {
+            // 통계 로드
+            const statsRes = await fetch('/api/gamification/stats');
+            if (!statsRes.ok) throw new Error('Failed to load stats');
+            const statsData = await statsRes.json();
+            setUserStats(statsData.stats);
+
+            // 뱃지 로드
+            const badgesRes = await fetch('/api/gamification/badges');
+            if (!badgesRes.ok) throw new Error('Failed to load badges');
+            const badgesData = await badgesRes.json();
+            setBadges(badgesData.badges);
+
+            // 도전과제 로드
+            const challengesRes = await fetch('/api/gamification/challenges');
+            if (!challengesRes.ok) throw new Error('Failed to load challenges');
+            const challengesData = await challengesRes.json();
+            setChallenges(challengesData.challenges);
+        } catch (err) {
+            console.error('Error loading gamification data:', err);
+            setError('데이터를 불러오는데 실패했습니다.');
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    if (isLoading) {
+        return (
+            <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 flex items-center justify-center">
+                <div className="text-center">
+                    <Loader2 className="animate-spin text-purple-600 mx-auto mb-4" size={48} />
+                    <p className="text-gray-600">로딩 중...</p>
+                </div>
+            </div>
+        );
+    }
+
+    if (error || !userStats) {
+        return (
+            <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 flex items-center justify-center">
+                <div className="text-center">
+                    <p className="text-red-600 mb-4">{error || '데이터를 불러올 수 없습니다.'}</p>
+                    <button
+                        onClick={loadGamificationData}
+                        className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
+                    >
+                        다시 시도
+                    </button>
+                </div>
+            </div>
+        );
+    }
+
+    const currentLevelData = LEVELS.find(l => l.level === userStats.current_level)!;
+    const nextLevelData = LEVELS.find(l => l.level === userStats.current_level + 1);
     const xpProgress = nextLevelData
-        ? ((mockUser.currentXP - currentLevelData.xp) / (nextLevelData.xp - currentLevelData.xp)) * 100
+        ? ((userStats.current_xp) / (nextLevelData.xp - currentLevelData.xp)) * 100
         : 100;
 
     const rarityColors = {
@@ -168,10 +146,10 @@ export default function GamificationSystem() {
                     <div className="flex items-center justify-between mb-6">
                         <div className="flex items-center gap-4">
                             <div className="w-20 h-20 bg-gradient-to-br from-purple-500 to-blue-500 rounded-full flex items-center justify-center text-3xl shadow-lg">
-                                {mockUser.currentLevel >= 7 ? '👑' : mockUser.currentLevel >= 4 ? '🧙' : '🎓'}
+                                {userStats.current_level >= 7 ? '👑' : userStats.current_level >= 4 ? '🧙' : '🎓'}
                             </div>
                             <div>
-                                <p className="text-sm text-gray-600">Level {mockUser.currentLevel}</p>
+                                <p className="text-sm text-gray-600">Level {userStats.current_level}</p>
                                 <h2 className={`text-2xl font-bold ${currentLevelData.color}`}>
                                     {currentLevelData.name}
                                 </h2>
@@ -181,7 +159,7 @@ export default function GamificationSystem() {
                         <div className="text-right">
                             <div className="flex items-center gap-2 justify-end mb-1">
                                 <Flame className="text-orange-500" size={24} />
-                                <span className="text-2xl font-bold text-orange-600">{mockUser.streak}</span>
+                                <span className="text-2xl font-bold text-orange-600">{userStats.streak_days}</span>
                                 <span className="text-gray-600">일 연속</span>
                             </div>
                             <p className="text-sm text-gray-500">연속 학습 중!</p>
@@ -191,10 +169,10 @@ export default function GamificationSystem() {
                     <div className="space-y-2">
                         <div className="flex justify-between text-sm">
                             <span className="text-gray-600">
-                                {mockUser.currentXP} / {nextLevelData?.xp || '∞'} XP
+                                {userStats.current_xp} / {nextLevelData?.xp || '∞'} XP
                             </span>
                             <span className="font-medium text-purple-600">
-                                {nextLevelData ? `${nextLevelData.xp - mockUser.currentXP} XP 남음` : 'MAX'}
+                                {nextLevelData ? `${nextLevelData.xp - currentLevelData.xp - userStats.current_xp} XP 남음` : 'MAX'}
                             </span>
                         </div>
                         <div className="h-4 bg-gray-200 rounded-full overflow-hidden">
@@ -212,7 +190,7 @@ export default function GamificationSystem() {
                         <div className="bg-blue-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
                             <Clock className="text-blue-600" size={24} />
                         </div>
-                        <p className="text-2xl font-bold text-gray-900">{mockUser.totalSessions}</p>
+                        <p className="text-2xl font-bold text-gray-900">{userStats.total_sessions}</p>
                         <p className="text-sm text-gray-600">학습 세션</p>
                     </div>
 
@@ -220,7 +198,7 @@ export default function GamificationSystem() {
                         <div className="bg-green-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
                             <MessageSquare className="text-green-600" size={24} />
                         </div>
-                        <p className="text-2xl font-bold text-gray-900">{mockUser.totalQuestions}</p>
+                        <p className="text-2xl font-bold text-gray-900">{userStats.total_questions}</p>
                         <p className="text-sm text-gray-600">답변한 질문</p>
                     </div>
 
@@ -228,7 +206,7 @@ export default function GamificationSystem() {
                         <div className="bg-purple-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
                             <Award className="text-purple-600" size={24} />
                         </div>
-                        <p className="text-2xl font-bold text-gray-900">{mockUser.achievements}</p>
+                        <p className="text-2xl font-bold text-gray-900">{badges.filter(b => b.unlocked).length}</p>
                         <p className="text-sm text-gray-600">업적 달성</p>
                     </div>
 
@@ -236,7 +214,7 @@ export default function GamificationSystem() {
                         <div className="bg-yellow-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
                             <Star className="text-yellow-600" size={24} />
                         </div>
-                        <p className="text-2xl font-bold text-gray-900">{mockUser.currentXP}</p>
+                        <p className="text-2xl font-bold text-gray-900">{userStats.total_xp}</p>
                         <p className="text-sm text-gray-600">총 경험치</p>
                     </div>
                 </div>
@@ -246,6 +224,7 @@ export default function GamificationSystem() {
                     {[
                         { id: 'overview', name: '도전과제', icon: Target },
                         { id: 'badges', name: '뱃지', icon: Award },
+                        { id: 'levels', name: '레벨 정보', icon: Crown },
                         { id: 'challenges', name: '리더보드', icon: Trophy },
                         { id: 'guide', name: '튜터 사용법', icon: MessageSquare }
                     ].map(tab => {
@@ -270,7 +249,7 @@ export default function GamificationSystem() {
             {/* 도전과제 탭 */}
             {activeTab === 'overview' && (
                 <div className="space-y-4">
-                    {CHALLENGES.map(challenge => {
+                    {challenges.map((challenge: Challenge) => {
                         const progress = (challenge.progress / challenge.max) * 100;
                         const isComplete = challenge.progress >= challenge.max;
 
@@ -330,7 +309,7 @@ export default function GamificationSystem() {
             {/* 뱃지 탭 */}
             {activeTab === 'badges' && (
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    {BADGES.map(badge => (
+                    {badges.map((badge: Badge) => (
                         <div
                             key={badge.id}
                             className={`relative rounded-xl p-6 border-2 transition-all ${badge.unlocked
@@ -347,7 +326,7 @@ export default function GamificationSystem() {
                             <div className="text-center">
                                 <div className="text-5xl mb-3">{badge.icon}</div>
                                 <h3 className="font-bold text-gray-900 mb-1">{badge.name}</h3>
-                                <p className="text-xs text-gray-600 mb-2">{badge.desc}</p>
+                                <p className="text-xs text-gray-600 mb-2">{badge.description}</p>
                                 <span className={`inline-block px-2 py-1 rounded-full text-xs font-medium ${badge.rarity === 'common' ? 'bg-gray-200 text-gray-700' :
                                     badge.rarity === 'rare' ? 'bg-blue-200 text-blue-700' :
                                         badge.rarity === 'epic' ? 'bg-purple-200 text-purple-700' :
@@ -358,6 +337,74 @@ export default function GamificationSystem() {
                             </div>
                         </div>
                     ))}
+                </div>
+            )}
+
+            {/* 레벨 정보 탭 */}
+            {activeTab === 'levels' && (
+                <div className="bg-white rounded-xl shadow-md p-6">
+                    <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+                        <Crown className="text-yellow-500" />
+                        모든 레벨 정보
+                    </h2>
+
+                    <div className="space-y-3">
+                        {LEVELS.map(level => {
+                            const isCurrentLevel = level.level === userStats.current_level;
+                            const isPastLevel = level.level < userStats.current_level;
+                            const isFutureLevel = level.level > userStats.current_level;
+
+                            return (
+                                <div
+                                    key={level.level}
+                                    className={`flex items-center gap-4 p-4 rounded-xl transition-all ${isCurrentLevel
+                                        ? 'bg-gradient-to-r from-purple-50 to-blue-50 border-2 border-purple-300 shadow-md'
+                                        : isPastLevel
+                                            ? 'bg-gray-50'
+                                            : 'bg-white border border-gray-200'
+                                        }`}
+                                >
+                                    <div className={`text-2xl font-bold w-12 text-center ${isCurrentLevel ? 'text-purple-600' : 'text-gray-400'}`}>
+                                        {level.level}
+                                    </div>
+                                    <div className="flex-1">
+                                        <p className={`font-bold ${isCurrentLevel ? level.color : 'text-gray-900'}`}>
+                                            {level.name} {isCurrentLevel && '(현재 레벨)'}
+                                        </p>
+                                        <div className="flex items-center gap-4 text-sm text-gray-600">
+                                            <span className="flex items-center gap-1">
+                                                <Star size={14} className="text-yellow-500" />
+                                                {level.xp} XP 필요
+                                            </span>
+                                            {isPastLevel && (
+                                                <span className="flex items-center gap-1 text-green-600">
+                                                    <Check size={14} />
+                                                    달성 완료
+                                                </span>
+                                            )}
+                                            {isFutureLevel && (
+                                                <span className="flex items-center gap-1 text-gray-500">
+                                                    <Lock size={14} />
+                                                    {level.xp - userStats.total_xp} XP 남음
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
+                                    {isCurrentLevel && (
+                                        <div className="text-3xl">
+                                            {userStats.current_level >= 7 ? '👑' : userStats.current_level >= 4 ? '🧙' : '🎓'}
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    <div className="mt-6 p-4 bg-blue-50 rounded-lg text-center">
+                        <p className="text-sm text-blue-900">
+                            💡 꾸준히 학습하면 레벨이 올라갑니다! 현재 총 경험치: {userStats.total_xp} XP
+                        </p>
+                    </div>
                 </div>
             )}
 
@@ -373,7 +420,7 @@ export default function GamificationSystem() {
                         {[
                             { rank: 1, name: '박지혜', xp: 1250, streak: 14, icon: '🥇' },
                             { rank: 2, name: '이민준', xp: 1100, streak: 12, icon: '🥈' },
-                            { rank: 3, name: mockUser.name, xp: mockUser.currentXP, streak: mockUser.streak, icon: '🥉', isMe: true },
+                            { rank: 3, name: '나', xp: userStats.total_xp, streak: userStats.streak_days, icon: '🥉', isMe: true },
                             { rank: 4, name: '최서연', xp: 780, streak: 9, icon: '4' },
                             { rank: 5, name: '김도윤', xp: 650, streak: 7, icon: '5' }
                         ].map(user => (

@@ -177,6 +177,16 @@ export default function StudentDashboard({ user, onLogout }: StudentDashboardPro
                             vectors: data.vectors
                         })
                     });
+
+                    // 경험치 부여 (메시지당 5 XP)
+                    await fetch('/api/gamification/add-xp', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            xp: 5,
+                            reason: 'message'
+                        })
+                    });
                 } catch (saveError) {
                     console.error('Message save failed (non-critical):', saveError);
                 }
