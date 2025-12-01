@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createServerSupabaseClient } from '@/lib/supabase-server';
+import { createServerSupabaseClient, getOrCreateStudent } from '@/lib/supabase-server';
 import { cookies } from 'next/headers';
 
 export async function GET(request: NextRequest) {
@@ -7,22 +7,22 @@ export async function GET(request: NextRequest) {
         const cookieStore = cookies();
         const supabase = createServerSupabaseClient(cookieStore);
 
+        // 디버깅: 쿠키 확인
+        console.log('=== Gamification Stats API Debug ===');
+        console.log('Cookies:', cookieStore.getAll().map(c => ({ name: c.name, value: c.value.substring(0, 20) + '...' })));
+
         // 현재 사용자 확인
         const { data: { user }, error: authError } = await supabase.auth.getUser();
+        console.log('Auth User:', user ? { id: user.id, email: user.email } : null);
+        console.log('Auth Error:', authError);
+
         if (authError || !user) {
-            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+            console.error('Unauthorized: No user found');
+            return NextResponse.json({ error: 'Unauthorized', details: authError?.message }, { status: 401 });
         }
 
-        // 학생 ID 조회
-        const { data: student, error: studentError } = await supabase
-            .from('students')
-            .select('id')
-            .eq('user_id', user.id)
-            .single();
-
-        if (studentError || !student) {
-            return NextResponse.json({ error: 'Student not found' }, { status: 404 });
-        }
+        // 학생 ID 조회 (없으면 자동 생성)
+        const student = await getOrCreateStudent(supabase, user);
 
         // 게임화 통계 조회 (없으면 생성)
         let { data: stats, error: statsError } = await supabase

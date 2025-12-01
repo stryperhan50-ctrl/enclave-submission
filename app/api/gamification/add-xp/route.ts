@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createServerSupabaseClient } from '@/lib/supabase-server';
+import { createServerSupabaseClient, getOrCreateStudent } from '@/lib/supabase-server';
 import { cookies } from 'next/headers';
 
 // 레벨 정의 (GamificationSystem과 동일)
@@ -43,16 +43,8 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: 'Invalid XP amount' }, { status: 400 });
         }
 
-        // 학생 ID 조회
-        const { data: student, error: studentError } = await supabase
-            .from('students')
-            .select('id')
-            .eq('user_id', user.id)
-            .single();
-
-        if (studentError || !student) {
-            return NextResponse.json({ error: 'Student not found' }, { status: 404 });
-        }
+        // 학생 ID 조회 (없으면 자동 생성)
+        const student = await getOrCreateStudent(supabase, user);
 
         // 현재 통계 조회
         let { data: stats, error: statsError } = await supabase

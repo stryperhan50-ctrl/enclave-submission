@@ -43,3 +43,58 @@ export function createServerSupabaseClient(cookieStore: ReadonlyRequestCookies) 
         }
     );
 }
+
+/**
+ * 사용자 ID로 학생 정보를 조회하거나, 없으면 새로 생성합니다.
+ * @param supabase Supabase 클라이언트
+ * @param user 사용자 객체 (id, email, user_metadata 포함)
+ * @returns 학생 객체
+ */
+export async function getOrCreateStudent(supabase: any, user: any) {
+    // 1. 학생 ID 조회
+    const { data: student, error: studentError } = await supabase
+        .from('students')
+        .select('id')
+        .eq('user_id', user.id)
+        .single();
+
+    if (student && !studentError) {
+        return student;
+    }
+
+    console.log('Student not found, creating new student record...');
+
+    // 2. user_profiles 확인 및 생성
+    const { data: profile } = await supabase
+        .from('user_profiles')
+        .select('*')
+        .eq('id', user.id)
+        .single();
+
+    if (!profile) {
+        await supabase.from('user_profiles').insert({
+            id: user.id,
+            email: user.email,
+            full_name: user.user_metadata?.full_name || user.email?.split('@')[0] || 'Student',
+            role: 'student'
+        });
+    }
+
+    // 3. students 생성
+    const { data: newStudent, error: createStudentError } = await supabase
+        .from('students')
+        .insert({
+            user_id: user.id,
+            grade: 'Elementary',
+            school_name: 'Enclave School'
+        })
+        .select()
+        .single();
+
+    if (createStudentError) {
+        console.error('Failed to create student record:', createStudentError);
+        throw new Error('Failed to create student record');
+    }
+
+    return newStudent;
+}

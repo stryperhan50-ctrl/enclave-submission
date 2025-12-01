@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createServerSupabaseClient } from '@/lib/supabase-server';
+import { createServerSupabaseClient, getOrCreateStudent } from '@/lib/supabase-server';
 import { cookies } from 'next/headers';
 
 export async function GET(request: NextRequest) {
@@ -13,16 +13,8 @@ export async function GET(request: NextRequest) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
-        // 학생 ID 조회
-        const { data: student, error: studentError } = await supabase
-            .from('students')
-            .select('id')
-            .eq('user_id', user.id)
-            .single();
-
-        if (studentError || !student) {
-            return NextResponse.json({ error: 'Student not found' }, { status: 404 });
-        }
+        // 학생 ID 조회 (없으면 자동 생성)
+        const student = await getOrCreateStudent(supabase, user);
 
         // 모든 뱃지 조회
         const { data: allBadges, error: badgesError } = await supabase
