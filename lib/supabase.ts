@@ -8,10 +8,10 @@ import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
-// Supabase 클라이언트
+// Supabase 클라이언트 (클라이언트 사이드용)
 export const supabase = createSupabaseClient(supabaseUrl, supabaseAnonKey);
 
-// API 라우트용 클라이언트 생성 함수
+// 클라이언트용 Supabase 인스턴스 생성 함수
 export function createClient() {
   return createSupabaseClient(supabaseUrl, supabaseAnonKey);
 }

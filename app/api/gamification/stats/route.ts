@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase';
+import { createServerSupabaseClient } from '@/lib/supabase-server';
+import { cookies } from 'next/headers';
 
 export async function GET(request: NextRequest) {
     try {
-        const supabase = createClient();
+        const cookieStore = cookies();
+        const supabase = createServerSupabaseClient(cookieStore);
 
         // 현재 사용자 확인
         const { data: { user }, error: authError } = await supabase.auth.getUser();
