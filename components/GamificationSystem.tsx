@@ -64,19 +64,19 @@ export default function GamificationSystem() {
 
         try {
             // 통계 로드
-            const statsRes = await fetch('/api/gamification/stats');
+            const statsRes = await fetch('/api/gamification/stats', { credentials: 'include' });
             if (!statsRes.ok) throw new Error('Failed to load stats');
             const statsData = await statsRes.json();
             setUserStats(statsData.stats);
 
             // 뱃지 로드
-            const badgesRes = await fetch('/api/gamification/badges');
+            const badgesRes = await fetch('/api/gamification/badges', { credentials: 'include' });
             if (!badgesRes.ok) throw new Error('Failed to load badges');
             const badgesData = await badgesRes.json();
             setBadges(badgesData.badges);
 
             // 도전과제 로드
-            const challengesRes = await fetch('/api/gamification/challenges');
+            const challengesRes = await fetch('/api/gamification/challenges', { credentials: 'include' });
             if (!challengesRes.ok) throw new Error('Failed to load challenges');
             const challengesData = await challengesRes.json();
             setChallenges(challengesData.challenges);

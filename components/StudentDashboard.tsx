@@ -179,14 +179,19 @@ export default function StudentDashboard({ user, onLogout }: StudentDashboardPro
                     });
 
                     // 경험치 부여 (메시지당 5 XP)
-                    await fetch('/api/gamification/add-xp', {
+                    const xpRes = await fetch('/api/gamification/add-xp', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
+                        credentials: 'include',
                         body: JSON.stringify({
                             xp: 5,
                             reason: 'message'
                         })
                     });
+
+                    if (xpRes.ok) {
+                        showXpNotification(5, '메시지 전송');
+                    }
                 } catch (saveError) {
                     console.error('Message save failed (non-critical):', saveError);
                 }
@@ -225,6 +230,7 @@ export default function StudentDashboard({ user, onLogout }: StudentDashboardPro
             const response = await fetch('/api/tutor/session', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
                 body: JSON.stringify({
                     learnerId: user.email, // 임시로 email 사용 (나중에 user.id로 변경 가능)
                     mode: selectedMode,
@@ -242,7 +248,38 @@ export default function StudentDashboard({ user, onLogout }: StudentDashboardPro
         }
     };
 
-    const handleReset = () => {
+    const [xpNotification, setXpNotification] = useState<{ show: boolean; amount: number; message: string } | null>(null);
+
+    // 경험치 획득 알림 표시 함수
+    const showXpNotification = (amount: number, message: string) => {
+        setXpNotification({ show: true, amount, message });
+        setTimeout(() => {
+            setXpNotification(null);
+        }, 3000);
+    };
+
+    const handleReset = async () => {
+        // 세션 종료 시 경험치 부여 (50 XP)
+        if (sessionId) {
+            try {
+                const res = await fetch('/api/gamification/add-xp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        xp: 50,
+                        reason: 'session_complete'
+                    })
+                });
+
+                if (res.ok) {
+                    showXpNotification(50, '학습 세션 완료!');
+                }
+            } catch (error) {
+                console.error('Failed to award session XP:', error);
+            }
+        }
+
         setStarted(false);
         setMessages([]);
         setInput('');
@@ -395,6 +432,18 @@ export default function StudentDashboard({ user, onLogout }: StudentDashboardPro
                     </div>
                 )}
             </main>
+            {/* 경험치 획득 알림 */}
+            {xpNotification && (
+                <div className="fixed top-20 right-4 bg-white border border-yellow-200 shadow-lg rounded-lg p-4 animate-bounce z-50 flex items-center gap-3">
+                    <div className="bg-yellow-100 p-2 rounded-full">
+                        <span className="text-xl">⭐</span>
+                    </div>
+                    <div>
+                        <p className="font-bold text-gray-800">+{xpNotification.amount} XP</p>
+                        <p className="text-sm text-gray-600">{xpNotification.message}</p>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
