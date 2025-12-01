@@ -65,19 +65,28 @@ export default function GamificationSystem() {
         try {
             // 통계 로드
             const statsRes = await fetch('/api/gamification/stats', { credentials: 'include' });
-            if (!statsRes.ok) throw new Error('Failed to load stats');
+            if (!statsRes.ok) {
+                const errorData = await statsRes.json().catch(() => ({}));
+                throw new Error(errorData.details || errorData.error || `Failed to load stats (${statsRes.status})`);
+            }
             const statsData = await statsRes.json();
             setUserStats(statsData.stats);
 
             // 뱃지 로드
             const badgesRes = await fetch('/api/gamification/badges', { credentials: 'include' });
-            if (!badgesRes.ok) throw new Error('Failed to load badges');
+            if (!badgesRes.ok) {
+                const errorData = await badgesRes.json().catch(() => ({}));
+                throw new Error(errorData.details || errorData.error || `Failed to load badges (${badgesRes.status})`);
+            }
             const badgesData = await badgesRes.json();
             setBadges(badgesData.badges);
 
             // 도전과제 로드
             const challengesRes = await fetch('/api/gamification/challenges', { credentials: 'include' });
-            if (!challengesRes.ok) throw new Error('Failed to load challenges');
+            if (!challengesRes.ok) {
+                const errorData = await challengesRes.json().catch(() => ({}));
+                throw new Error(errorData.details || errorData.error || `Failed to load challenges (${challengesRes.status})`);
+            }
             const challengesData = await challengesRes.json();
             setChallenges(challengesData.challenges);
         } catch (err) {
