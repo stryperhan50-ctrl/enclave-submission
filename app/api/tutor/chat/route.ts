@@ -1,7 +1,48 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { TutorMode, VectorMetrics } from '@/types';
 
-import { SYSTEM_PROMPTS } from '@/constants/prompt-templates';
+import { createClient } from '@/lib/supabase';
+
+// Force dynamic rendering (Supabase DB calls require runtime execution)
+export const dynamic = 'force-dynamic';
+import {
+    SYSTEM_PROMPTS as FALLBACK_SYSTEM_PROMPTS,
+    BLESSING_PROTOCOL as FALLBACK_BLESSING,
+    EDUCATIONAL_AI_PROMPT as FALLBACK_EDU,
+    TUTOR_MODE_BEGINNER as FALLBACK_BEGINNER,
+    TUTOR_MODE_INTERMEDIATE as FALLBACK_INTERMEDIATE,
+    TUTOR_MODE_ADVANCED as FALLBACK_ADVANCED,
+    TUTOR_MODE_EDUCATOR as FALLBACK_EDUCATOR,
+    PURE_KOREAN_ENFORCEMENT as FALLBACK_PURE_KOREAN
+} from '@/constants/prompt-templates';
+
+// In-memory cache for system prompts (lasts for the lifetime of the serverless container)
+const promptCache: Record<string, string> = {};
+
+async function getSystemPrompt(key: string, fallback: string): Promise<string> {
+    // 1. Check Cache
+    if (promptCache[key]) return promptCache[key];
+
+    try {
+        // 2. Check Supabase DB
+        const supabase = createClient();
+        const { data, error } = await supabase
+            .from('system_prompts')
+            .select('content')
+            .eq('key', key)
+            .single();
+
+        if (data && data.content) {
+            promptCache[key] = data.content;
+            return data.content;
+        }
+    } catch (error) {
+        console.warn(`[SystemPrompt] DB Fetch failed for ${key}, using fallback.`);
+    }
+
+    // 3. Use Fallback
+    return fallback;
+}
 
 export async function POST(req: NextRequest) {
     try {
@@ -33,17 +74,31 @@ export async function POST(req: NextRequest) {
                 try {
                     // 🔗 Groq Keychain: 자동 키 교체 엔진 사용
                     const { createGroqEngine } = require('@/lib/groq-keychain');
-                    const { PURE_KOREAN_ENFORCEMENT } = require('@/constants/prompt-templates');
                     const groqEngine = createGroqEngine('llama-3.3-70b-versatile');
 
-                    const systemPrompt = SYSTEM_PROMPTS[mode as TutorMode] || SYSTEM_PROMPTS.intermediate;
+                    // 1. Load System Prompts (DB > Local)
+                    const blessing = await getSystemPrompt('BLESSING_PROTOCOL', FALLBACK_BLESSING);
+                    const eduPrompt = await getSystemPrompt('EDUCATIONAL_AI_PROMPT', FALLBACK_EDU);
+                    const pureKorean = await getSystemPrompt('PURE_KOREAN_ENFORCEMENT', FALLBACK_PURE_KOREAN);
+
+                    let modePrompt = "";
+                    switch (mode) {
+                        case 'beginner': modePrompt = await getSystemPrompt('TUTOR_MODE_BEGINNER', FALLBACK_BEGINNER); break;
+                        case 'intermediate': modePrompt = await getSystemPrompt('TUTOR_MODE_INTERMEDIATE', FALLBACK_INTERMEDIATE); break;
+                        case 'advanced': modePrompt = await getSystemPrompt('TUTOR_MODE_ADVANCED', FALLBACK_ADVANCED); break;
+                        case 'educator': modePrompt = await getSystemPrompt('TUTOR_MODE_EDUCATOR', FALLBACK_EDUCATOR); break;
+                        default: modePrompt = await getSystemPrompt('TUTOR_MODE_INTERMEDIATE', FALLBACK_INTERMEDIATE);
+                    }
+
+                    const systemPrompt = `${modePrompt}\n\n${eduPrompt}\n\n${blessing}`;
+
                     const historyText = history.map((msg: any) =>
                         `${msg.role === 'user' ? 'User' : 'AI'}: ${msg.content}`
                     ).join('\n');
 
                     // 프롬프트 구성 (중앙화된 상수 사용)
                     const fullPrompt = `
-${PURE_KOREAN_ENFORCEMENT}
+${pureKorean}
 
 [현재 학습자 상태]
 ${vectorContext}
@@ -131,17 +186,31 @@ AI:`;
                 try {
                     // 🔗 Gemini Keychain: 자동 키 교체 엔진 사용
                     const { createGeminiEngine } = require('@/lib/gemini-keychain');
-                    const { PURE_KOREAN_ENFORCEMENT } = require('@/constants/prompt-templates');
                     const geminiEngine = createGeminiEngine('gemini-2.5-flash-preview-09-2025');
 
-                    const systemPrompt = SYSTEM_PROMPTS[mode as TutorMode] || SYSTEM_PROMPTS.intermediate;
+                    // 1. Load System Prompts (DB > Local)
+                    const blessing = await getSystemPrompt('BLESSING_PROTOCOL', FALLBACK_BLESSING);
+                    const eduPrompt = await getSystemPrompt('EDUCATIONAL_AI_PROMPT', FALLBACK_EDU);
+                    const pureKorean = await getSystemPrompt('PURE_KOREAN_ENFORCEMENT', FALLBACK_PURE_KOREAN);
+
+                    let modePrompt = "";
+                    switch (mode) {
+                        case 'beginner': modePrompt = await getSystemPrompt('TUTOR_MODE_BEGINNER', FALLBACK_BEGINNER); break;
+                        case 'intermediate': modePrompt = await getSystemPrompt('TUTOR_MODE_INTERMEDIATE', FALLBACK_INTERMEDIATE); break;
+                        case 'advanced': modePrompt = await getSystemPrompt('TUTOR_MODE_ADVANCED', FALLBACK_ADVANCED); break;
+                        case 'educator': modePrompt = await getSystemPrompt('TUTOR_MODE_EDUCATOR', FALLBACK_EDUCATOR); break;
+                        default: modePrompt = await getSystemPrompt('TUTOR_MODE_INTERMEDIATE', FALLBACK_INTERMEDIATE);
+                    }
+
+                    const systemPrompt = `${modePrompt}\n\n${eduPrompt}\n\n${blessing}`;
+
                     const historyText = history.map((msg: any) =>
                         `${msg.role === 'user' ? 'User' : 'AI'}: ${msg.content}`
                     ).join('\n');
 
                     // 프롬프트 구성 (중앙화된 상수 사용)
                     const fullPrompt = `
-${PURE_KOREAN_ENFORCEMENT}
+${pureKorean}
 
 [현재 학습자 상태]
 ${vectorContext}
