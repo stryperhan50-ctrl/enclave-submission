@@ -124,11 +124,10 @@ export default function ParentDashboard() {
               <button
                 key={child.id}
                 onClick={() => setSelectedChild(child.id)}
-                className={`px-6 py-3 rounded-xl font-semibold transition-all ${
-                  selectedChild === child.id
+                className={`px-6 py-3 rounded-xl font-semibold transition-all ${selectedChild === child.id
                     ? 'bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow-lg'
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
+                  }`}
               >
                 <div className="flex items-center gap-2">
                   <User size={18} />
@@ -158,11 +157,10 @@ export default function ParentDashboard() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id as any)}
-                  className={`px-6 py-4 font-medium transition-all flex items-center gap-2 border-b-2 ${
-                    activeTab === tab.id
+                  className={`px-6 py-4 font-medium transition-all flex items-center gap-2 border-b-2 ${activeTab === tab.id
                       ? 'border-purple-500 text-purple-600'
                       : 'border-transparent text-gray-600 hover:text-gray-900'
-                  }`}
+                    }`}
                 >
                   <Icon size={18} />
                   {tab.label}
@@ -176,9 +174,9 @@ export default function ParentDashboard() {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-6 py-8">
         {activeTab === 'overview' && (
-          <OverviewTab 
-            child={selectedChildData!} 
-            stats={weeklyStats} 
+          <OverviewTab
+            child={selectedChildData!}
+            stats={weeklyStats}
             recentSessions={recentSessions}
           />
         )}
@@ -251,16 +249,16 @@ function OverviewTab({ child, stats, recentSessions }: {
         />
         <StatCard
           icon={Zap}
-          label="평균 참여도"
+          label="평균 적극성"
           value={`${Math.round(stats.avgEngagement * 100)}%`}
-          color="bg-orange-500"
+          color="bg-purple-500"
         />
       </div>
 
-      {/* 학습 벡터 상태 */}
+      {/* 학습 공명 상태 */}
       <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
         <h3 className="text-xl font-bold text-gray-900 mb-4">
-          🎯 현재 학습 상태
+          🎵 현재 학습 공명
         </h3>
         <p className="text-sm text-gray-600 mb-6">
           AI가 실시간으로 분석한 {child.name}의 학습 상태입니다
@@ -268,16 +266,16 @@ function OverviewTab({ child, stats, recentSessions }: {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <VectorCard
             icon={Brain}
-            label="인지 부하"
-            value={0.6}
-            color="red"
+            label="여유도"
+            value={0.4}
+            color="blue"
             description="적절한 난이도로 학습 중"
           />
           <VectorCard
             icon={Heart}
-            label="감정 상태"
+            label="마음 상태"
             value={0.85}
-            color="yellow"
+            color="pink"
             description="긍정적이고 편안한 상태"
           />
           <VectorCard
@@ -289,9 +287,9 @@ function OverviewTab({ child, stats, recentSessions }: {
           />
           <VectorCard
             icon={Zap}
-            label="참여도"
+            label="적극성"
             value={stats.avgEngagement}
-            color="blue"
+            color="purple"
             description="능동적으로 참여 중"
           />
         </div>
@@ -345,7 +343,7 @@ function ProgressTab({ child, stats }: { child: Child; stats: WeeklyStats }) {
         <h3 className="text-xl font-bold text-gray-900 mb-6">
           📈 3개월 학습 성장 추이
         </h3>
-        
+
         {/* 간단한 차트 */}
         <div className="space-y-6">
           {progressData.map((data, idx) => (
@@ -354,7 +352,7 @@ function ProgressTab({ child, stats }: { child: Child; stats: WeeklyStats }) {
                 <span className="font-semibold text-gray-900">{data.month}</span>
                 <div className="flex gap-4 text-sm">
                   <span className="text-green-600">이해도 {data.understanding}%</span>
-                  <span className="text-blue-600">참여도 {data.engagement}%</span>
+                  <span className="text-purple-600">적극성 {data.engagement}%</span>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
@@ -369,7 +367,7 @@ function ProgressTab({ child, stats }: { child: Child; stats: WeeklyStats }) {
                 <div>
                   <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-blue-500 transition-all duration-500"
+                      className="h-full bg-purple-500 transition-all duration-500"
                       style={{ width: `${data.engagement}%` }}
                     />
                   </div>
@@ -395,24 +393,22 @@ function ProgressTab({ child, stats }: { child: Child; stats: WeeklyStats }) {
               <div className="flex justify-between items-center mb-2">
                 <span className="font-semibold text-gray-900">{item.topic}</span>
                 <div className="flex items-center gap-2">
-                  <span className={`text-sm font-semibold ${
-                    item.mastery === 'high' ? 'text-green-600' :
-                    item.mastery === 'medium' ? 'text-yellow-600' :
-                    'text-orange-600'
-                  }`}>
+                  <span className={`text-sm font-semibold ${item.mastery === 'high' ? 'text-green-600' :
+                      item.mastery === 'medium' ? 'text-yellow-600' :
+                        'text-orange-600'
+                    }`}>
                     {item.mastery === 'high' ? '우수' :
-                     item.mastery === 'medium' ? '보통' : '연습 필요'}
+                      item.mastery === 'medium' ? '보통' : '연습 필요'}
                   </span>
                   <span className="text-gray-600">{item.completion}%</span>
                 </div>
               </div>
               <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
                 <div
-                  className={`h-full transition-all duration-500 ${
-                    item.mastery === 'high' ? 'bg-green-500' :
-                    item.mastery === 'medium' ? 'bg-yellow-500' :
-                    'bg-orange-500'
-                  }`}
+                  className={`h-full transition-all duration-500 ${item.mastery === 'high' ? 'bg-green-500' :
+                      item.mastery === 'medium' ? 'bg-yellow-500' :
+                        'bg-orange-500'
+                    }`}
                   style={{ width: `${item.completion}%` }}
                 />
               </div>
@@ -428,7 +424,7 @@ function ProgressTab({ child, stats }: { child: Child; stats: WeeklyStats }) {
           AI 선생님의 추천
         </h3>
         <p className="text-purple-800 mb-4">
-          {child.name}이는 일차방정식을 매우 잘 이해했습니다. 
+          {child.name}이는 일차방정식을 매우 잘 이해했습니다.
           연립방정식을 조금 더 연습하면 완전히 숙달할 수 있을 것 같습니다.
           부등식은 이제 시작 단계이니 천천히 진행하는 것을 권장합니다.
         </p>
@@ -453,7 +449,7 @@ function SessionsTab({ sessions }: { sessions: Session[] }) {
           전체 다운로드
         </button>
       </div>
-      
+
       {sessions.map(session => (
         <SessionCard key={session.id} session={session} />
       ))}
@@ -472,7 +468,7 @@ function MessagesTab({ sessions }: { sessions: Session[] }) {
         <p className="text-gray-600 mb-6">
           각 세션마다 AI 튜터가 작성한 학습 피드백입니다
         </p>
-        
+
         <div className="space-y-4">
           {sessions.map(session => (
             <div key={session.id} className="p-4 bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl">
@@ -492,8 +488,8 @@ function MessagesTab({ sessions }: { sessions: Session[] }) {
                       <span className="px-2 py-1 bg-green-100 text-green-700 rounded text-xs font-semibold">
                         이해도 {Math.round(session.understanding * 100)}%
                       </span>
-                      <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs font-semibold">
-                        참여도 {Math.round(session.engagement * 100)}%
+                      <span className="px-2 py-1 bg-purple-100 text-purple-700 rounded text-xs font-semibold">
+                        적극성 {Math.round(session.engagement * 100)}%
                       </span>
                     </div>
                   </div>
@@ -562,10 +558,10 @@ function VectorCard({ icon: Icon, label, value, color, description }: {
   description: string;
 }) {
   const colors = {
-    red: { bg: 'bg-red-500', text: 'text-red-600', light: 'bg-red-50' },
-    yellow: { bg: 'bg-yellow-500', text: 'text-yellow-600', light: 'bg-yellow-50' },
+    blue: { bg: 'bg-blue-500', text: 'text-blue-600', light: 'bg-blue-50' },
+    pink: { bg: 'bg-pink-500', text: 'text-pink-600', light: 'bg-pink-50' },
     green: { bg: 'bg-green-500', text: 'text-green-600', light: 'bg-green-50' },
-    blue: { bg: 'bg-blue-500', text: 'text-blue-600', light: 'bg-blue-50' }
+    purple: { bg: 'bg-purple-500', text: 'text-purple-600', light: 'bg-purple-50' }
   };
 
   const colorSet = colors[color as keyof typeof colors];
@@ -618,8 +614,8 @@ function SessionCard({ session, compact }: { session: Session; compact?: boolean
             <div className="px-3 py-1 bg-green-100 text-green-700 rounded-lg text-sm font-semibold">
               이해도 {Math.round(session.understanding * 100)}%
             </div>
-            <div className="px-3 py-1 bg-blue-100 text-blue-700 rounded-lg text-sm font-semibold">
-              참여도 {Math.round(session.engagement * 100)}%
+            <div className="px-3 py-1 bg-purple-100 text-purple-700 rounded-lg text-sm font-semibold">
+              적극성 {Math.round(session.engagement * 100)}%
             </div>
           </div>
         </div>

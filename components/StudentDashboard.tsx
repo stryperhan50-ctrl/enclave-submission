@@ -59,40 +59,42 @@ export default function StudentDashboard({ user, onLogout }: StudentDashboardPro
     }, []);
 
     const restoreSession = async () => {
+        const lastSessionId = localStorage.getItem('last_session_id');
+        if (!lastSessionId) return;
+
         try {
-            const response = await fetch(`/api/tutor/session?learnerId=${encodeURIComponent(user.email)}`);
+            const response = await fetch(`/api/tutor/history?sessionId=${lastSessionId}`);
+            if (!response.ok) {
+                if (response.status === 404) {
+                    localStorage.removeItem('last_session_id');
+                }
+                return;
+            }
+
             const data = await response.json();
 
-            if (data.session) {
-                console.log('Restoring session:', data.session.id);
-                setSessionId(data.session.id);
-                setSelectedMode(data.session.mode as TutorMode);
+            if (data.messages && data.messages.length > 0) {
+                console.log('Restoring session:', lastSessionId);
+                setSessionId(lastSessionId);
+                setSelectedMode(data.mode as TutorMode);
 
-                // 메시지 복원
-                if (data.session.session_messages && data.session.session_messages.length > 0) {
-                    const sortedMessages = data.session.session_messages
-                        .sort((a: any, b: any) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
-                        .map((msg: any) => ({
-                            id: msg.id,
-                            role: msg.role,
-                            content: msg.content,
-                            timestamp: new Date(msg.created_at),
-                            vector: msg.vectors
-                        }));
+                const restoredMessages = data.messages.map((msg: any) => ({
+                    id: msg.id,
+                    role: msg.role,
+                    content: msg.content,
+                    timestamp: new Date(msg.timestamp),
+                    // History API doesn't return vectors for all messages to save bandwidth, 
+                    // but we could fetch the last one if needed. 
+                    // For now, we keep currentVectors as default or maybe fetch last vector separately?
+                    // Let's assume the user starts fresh with vectors or we rely on the last message if we had vectors in history.
+                }));
 
-                    setMessages(sortedMessages);
-
-                    // 마지막 벡터 상태 복원
-                    const lastAiMsg = sortedMessages.filter((m: Message) => m.role === 'assistant').pop();
-                    if (lastAiMsg?.vector) {
-                        setCurrentVectors(lastAiMsg.vector);
-                    }
-
-                    setStarted(true);
-                }
+                setMessages(restoredMessages);
+                setStarted(true);
             }
         } catch (error) {
             console.error('Session restoration failed:', error);
+            localStorage.removeItem('last_session_id');
         }
     };
 
@@ -241,6 +243,7 @@ export default function StudentDashboard({ user, onLogout }: StudentDashboardPro
             const data = await response.json();
             if (data.session?.id) {
                 setSessionId(data.session.id);
+                localStorage.setItem('last_session_id', data.session.id);
                 console.log('Session created:', data.session.id);
             }
         } catch (error) {
@@ -284,6 +287,7 @@ export default function StudentDashboard({ user, onLogout }: StudentDashboardPro
         setMessages([]);
         setInput('');
         setSessionId(null);
+        localStorage.removeItem('last_session_id');
         setCurrentVectors({
             cognitiveLoad: 0.5,
             emotion: 0.6,
@@ -295,6 +299,7 @@ export default function StudentDashboard({ user, onLogout }: StudentDashboardPro
     const handleLogout = () => {
         console.log('Logout button clicked');
         try {
+            localStorage.removeItem('last_session_id');
             onLogout();
             console.log('onLogout called');
         } catch (error) {
@@ -334,7 +339,7 @@ export default function StudentDashboard({ user, onLogout }: StudentDashboardPro
                                     엔클레이브 AI 튜터
                                 </h1>
                                 <p className="text-sm text-gray-600">
-                                    {user.name}님의 학습 공간
+                                    {user.name}님과 함께하는 학습 공명
                                 </p>
                             </div>
                         </div>

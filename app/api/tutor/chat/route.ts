@@ -7,15 +7,15 @@ export async function POST(req: NextRequest) {
     try {
         const { mode, message, history, vectors } = await req.json();
 
-        // 벡터 컨텍스트 생성
+        // 학습 공명 컨텍스트 생성
         const vectorContext = vectors ? `
-현재 학습자 상태:
-- 인지 부하: ${vectors.cognitiveLoad.toFixed(2)} ${vectors.cognitiveLoad > 0.7 ? '(높음 - 단순화 필요)' : ''}
-- 감정: ${vectors.emotion.toFixed(2)} ${vectors.emotion < 0.5 ? '(격려 필요)' : ''}
-- 이해도: ${vectors.understanding.toFixed(2)} ${vectors.understanding < 0.5 ? '(복습 권장)' : ''}
-- 참여도: ${vectors.engagement.toFixed(2)} ${vectors.engagement < 0.5 ? '(흥미 유발 필요)' : ''}
+현재 학습 공명 상태:
+- 여유도: ${(1 - vectors.cognitiveLoad).toFixed(2)} ${vectors.cognitiveLoad > 0.7 ? '(부담스러워함 - 쉽게 설명 필요)' : '(여유로움)'}
+- 마음 상태: ${vectors.emotion.toFixed(2)} ${vectors.emotion < 0.5 ? '(격려와 응원 필요)' : '(긍정적)'}
+- 이해도: ${vectors.understanding.toFixed(2)} ${vectors.understanding < 0.5 ? '(복습 권장)' : '(잘 이해함)'}
+- 적극성: ${vectors.engagement.toFixed(2)} ${vectors.engagement < 0.5 ? '(흥미 유발 필요)' : '(적극적)'}
 
-이 정보를 고려하여 응답의 난이도와 힌트 수준을 조정하세요.
+이 학습 공명 정보를 고려하여 응답의 난이도와 힌트 수준을 조정하세요.
 ` : '';
 
         let aiMessage = "";
@@ -204,7 +204,7 @@ AI:`;
     }
 }
 
-// 벡터 분석 함수
+// 학습 공명 분석 함수
 function analyzeResponse(
     userMessage: string,
     aiResponse: string,
@@ -223,14 +223,14 @@ function analyzeResponse(
     const update = (val: number, change: number) => Math.max(0, Math.min(1, val + change));
 
     return {
-        // 인지 부하
+        // 여유도 (낮을수록 부담 느낌)
         cognitiveLoad: hasUncertainty ?
             update(currentVectors.cognitiveLoad, 0.2) :
             hasConfidence ?
                 update(currentVectors.cognitiveLoad, -0.15) :
                 currentVectors.cognitiveLoad * 0.95, // 자연 감소
 
-        // 감정 상태
+        // 마음 상태
         emotion: hasConfidence ?
             update(currentVectors.emotion, 0.15) :
             hasUncertainty ?
@@ -244,7 +244,7 @@ function analyzeResponse(
                 currentVectors.understanding :
                 update(currentVectors.understanding, 0.05),
 
-        // 참여도
+        // 적극성
         engagement: messageLength > 100 || hasQuestion ?
             update(currentVectors.engagement, 0.15) :
             messageLength < 20 ?

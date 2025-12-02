@@ -210,7 +210,7 @@ export default function ChatInterface({
               }
             }}
             placeholder="메시지를 입력하세요... (Shift+Enter로 줄바꿈)"
-            className="flex-1 px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none min-h-[48px] max-h-[200px] overflow-y-auto"
+            className="flex-1 px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none min-h-[48px] max-h-[200px] overflow-y-auto text-gray-900 bg-white"
             disabled={isLoading}
             rows={1}
             style={{

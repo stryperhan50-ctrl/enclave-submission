@@ -1,12 +1,12 @@
 // 튜터 모드
 export type TutorMode = 'beginner' | 'intermediate' | 'advanced' | 'educator';
 
-// 벡터 메트릭스
+// 학습 공명 메트릭스
 export interface VectorMetrics {
-    cognitiveLoad: number;  // 0-1: 인지 부하
-    emotion: number;        // 0-1: 감정 (부정-긍정)
+    cognitiveLoad: number;  // 0-1: 여유도 (낮을수록 여유로움)
+    emotion: number;        // 0-1: 마음 상태 (부정-긍정)
     understanding: number;  // 0-1: 이해도
-    engagement: number;     // 0-1: 참여도
+    engagement: number;     // 0-1: 적극성
 }
 
 // 메시지

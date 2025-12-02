@@ -11,17 +11,17 @@ export default function VectorVisualization({ vector, mode }: VectorVisualizatio
     const metrics = [
         {
             icon: Brain,
-            label: '인지 부하',
-            value: vector.cognitiveLoad,
-            color: 'text-red-500',
-            bgColor: 'bg-red-500'
+            label: '여유도',
+            value: 1 - vector.cognitiveLoad, // 역전: 높을수록 여유로움
+            color: 'text-blue-500',
+            bgColor: 'bg-blue-500'
         },
         {
             icon: Heart,
-            label: '감정 상태',
+            label: '마음 상태',
             value: vector.emotion,
-            color: 'text-yellow-500',
-            bgColor: 'bg-yellow-500'
+            color: 'text-pink-500',
+            bgColor: 'bg-pink-500'
         },
         {
             icon: Target,
@@ -32,17 +32,17 @@ export default function VectorVisualization({ vector, mode }: VectorVisualizatio
         },
         {
             icon: Zap,
-            label: '참여도',
+            label: '적극성',
             value: vector.engagement,
-            color: 'text-blue-500',
-            bgColor: 'bg-blue-500'
+            color: 'text-purple-500',
+            bgColor: 'bg-purple-500'
         }
     ];
 
     return (
         <div className="w-full p-6 bg-white rounded-2xl shadow-lg border border-gray-200">
             <h3 className="text-xl font-bold text-gray-900 mb-4">
-                🎯 학습 벡터 분석
+                🎵 학습 공명
             </h3>
             <div className="space-y-4">
                 {metrics.map((metric, idx) => {
