@@ -18,7 +18,7 @@ export default function VectorVisualization({ vector, mode }: VectorVisualizatio
         },
         {
             icon: Heart,
-            label: '마음 상태',
+            label: '집중력',
             value: vector.emotion,
             color: 'text-pink-500',
             bgColor: 'bg-pink-500'
@@ -32,7 +32,7 @@ export default function VectorVisualization({ vector, mode }: VectorVisualizatio
         },
         {
             icon: Zap,
-            label: '적극성',
+            label: '참여도',
             value: vector.engagement,
             color: 'text-purple-500',
             bgColor: 'bg-purple-500'
@@ -42,7 +42,7 @@ export default function VectorVisualization({ vector, mode }: VectorVisualizatio
     return (
         <div className="w-full p-6 bg-white rounded-2xl shadow-lg border border-gray-200">
             <h3 className="text-xl font-bold text-gray-900 mb-4">
-                🎵 학습 공명
+                📊 학습 상황
             </h3>
             <div className="space-y-4">
                 {metrics.map((metric, idx) => {
