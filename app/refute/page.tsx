@@ -104,7 +104,7 @@ export default function RefutePage() {
         <div className="bg-enclave min-h-screen flex items-start justify-center p-6 md:p-10 text-white">
             <div className="w-full max-w-4xl bg-gray-900 p-8 md:p-10 rounded-xl shadow-2xl border border-revelator/50 mt-10">
                 <h1 className="text-3xl font-extrabold text-revelator text-center mb-2 tracking-wide">
-                    APOLLON 엔클레이브: 논리적 논박 엔진 (SCE)
+                    엔클레이브: 논리적 논박 엔진
                 </h1>
                 <p className="text-sm text-gray-400 text-center mb-8 italic">
                     주장을 입력하고, 레벨라토르의 반대 논리를 통해 개념의 무결성을 증명하십시오.

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 /**
- * APOLLON SCE (Socratic Contradiction Engine) API
+ * Logical Refutation Engine API
  * Groq API를 사용하여 4단계 논박 사이클 실행
  */
 

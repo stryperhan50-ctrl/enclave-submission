@@ -4,11 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>APOLLON: SCE 논리적 논박 엔진</title>
+    <title>논리적 논박 엔진</title>
     <!-- Tailwind CSS CDN 로드 -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        /* APOLLON 엔클레이브 학습 시스템 테마 */
+        /* 엔클레이브 학습 시스템 테마 */
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
 
         body {
@@ -42,7 +42,7 @@
         class="w-full max-w-4xl bg-gray-900 p-8 md:p-10 rounded-xl shadow-2xl border border-revelator/50 mt-10">
 
         <h1 class="text-3xl font-extrabold text-revelator text-center mb-2 tracking-wide">
-            APOLLON 엔클레이브: 논리적 논박 엔진 (SCE)
+            엔클레이브: 논리적 논박 엔진
         </h1>
         <p class="text-sm text-gray-400 text-center mb-8 italic">
             주장을 입력하고, 레벨라토르의 반대 논리를 통해 개념의 무결성을 증명하십시오.
@@ -58,7 +58,7 @@
                 placeholder="예: '태양열 발전은 항상 화석 연료보다 환경 친화적이다.'" oninput="clearResults()"></textarea>
             <button onclick="startAudit()"
                 class="mt-4 w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 shadow-lg shadow-indigo-500/30">
-                SCE 감사 시작 (Activate Revelator)
+                논박 엔진 시작 (Activate Refuter)
             </button>
         </div>
 
@@ -76,7 +76,7 @@
                 <div class="w-4 h-4 rounded-full bg-indigo-400 animate-pulse"></div>
                 <div class="w-4 h-4 rounded-full bg-indigo-500 animate-pulse delay-75"></div>
                 <div class="w-4 h-4 rounded-full bg-indigo-600 animate-pulse delay-150"></div>
-                <span class="text-gray-300 font-medium">논리적 반대 논거 구성 중... (SCE v1.0)</span>
+                <span class="text-gray-300 font-medium">논리적 반대 논거 구성 중...</span>
             </div>
         </div>
 
@@ -248,7 +248,7 @@
 
         // 초기 로드 시 설정
         window.onload = function () {
-            console.log('[SCE] APOLLON 논리적 논박 엔진 초기화 완료 (Groq API)');
+            console.log('[Refuter] 논리적 논박 엔진 초기화 완료 (Groq API)');
         };
     </script>
 </body>

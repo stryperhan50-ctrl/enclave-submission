@@ -106,7 +106,7 @@ socrates/
 │   │   │   ├── chat/route.ts          # 메인 AI 채팅 API
 │   │   │   ├── analyze-image/route.ts # 파일 분석 API
 │   │   │   └── message/route.ts       # 메시지 관리
-│   │   └── refute/route.ts            # 논박 엔진 (APOLLON SCE)
+│   │   └── refute/route.ts            # 논박 엔진
 │   ├── diagnostic/page.tsx            # 학습 진단 페이지
 │   ├── refute/page.tsx                # 논박 엔진 페이지 (New)
 │   ├── globals.css
