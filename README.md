@@ -31,10 +31,7 @@ AI 기반 소크라테스식 대화형 학습 플랫폼
 - **Groq Llama 3.3 70B** - 보조 AI 모델
 - **Row Level Security (RLS)** - 데이터 보안
 
-### AI 최적화
-- **Code Speedster** - 언어 필터링 및 응답 품질 관리
-- **Code Speedster** - 언어 필터링 및 응답 품질 관리
-- **Zeus Gem** - 듀얼 AI 엔진 전략
+
 
 ## 📦 설치 방법
 
@@ -61,8 +58,6 @@ cp env-example.sh .env.local
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 
-# Zeus Strategy (race | gemini-only)
-ZEUS_STRATEGY=race
 ```
 
 ### 4. 데이터베이스 설정
@@ -127,12 +122,8 @@ socrates/
 │   ├── TeacherDashboard.tsx           # 교사 대시보드
 │   └── ParentDashboard.tsx            # 학부모 대시보드
 ├── lib/
-│   ├── code-speedster.ts              # 언어 필터링 엔진
-│   ├── gemini-keychain.ts             # Gemini 키 관리
-│   ├── groq-keychain.ts               # Groq 키 관리
 │   ├── llm-providers.ts               # LLM 프로바이더
-│   ├── qwen-optimizer.ts              # Qwen 최적화
-│   └── supabase.ts                    # Supabase 클라이언트
+│   ├── supabase.ts                    # Supabase 클라이언트
 ├── scripts/                           # 유틸리티 스크립트 (New)
 │   ├── debug-models.js
 │   ├── env-example.sh

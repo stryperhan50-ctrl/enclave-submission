@@ -444,7 +444,7 @@ git commit -m "refactor: Use centralized prompt templates in tutor API
 
 ```bash
 git add app/api/zeus-gem/route.ts
-git commit -m "refactor: Use centralized prompt templates in Zeus Gem API
+git commit -m "refactor: Use centralized prompt templates in Multi-LLM API
 
 [충돌 위험 제거 조치]
 - 변경된 파일: app/api/zeus-gem/route.ts
@@ -502,7 +502,7 @@ git commit -m "docs: Add architecture guidelines and implementation guide
 - [ ] 튜터 intermediate 모드 테스트
 - [ ] 튜터 advanced 모드 테스트
 - [ ] 튜터 educator 모드 테스트
-- [ ] Zeus Gem API 테스트 (해당되는 경우)
+- [ ] Multi-LLM API 테스트 (해당되는 경우)
 
 ### 커밋
 

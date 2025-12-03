@@ -1,5 +1,5 @@
 /**
- * CODE SPEEDSTER
+ * LANGUAGE FILTER ENGINE
  * API Response Optimizer & Accelerator
  * 
  * 핵심 기능:
@@ -279,11 +279,11 @@ export class CodeSpeedster {
         try {
             const result = await task();
             const duration = Date.now() - start;
-            console.log(`[Code Speedster] ${taskName}: ${duration}ms`);
+            console.log(`[Language Filter] ${taskName}: ${duration}ms`);
             return result;
         } catch (error) {
             const duration = Date.now() - start;
-            console.error(`[Code Speedster] ${taskName} Failed (${duration}ms):`, error);
+            console.error(`[Language Filter] ${taskName} Failed (${duration}ms):`, error);
             throw error;
         }
     }

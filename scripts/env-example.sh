@@ -31,7 +31,7 @@ GROQ_API_KEY=gsk_...
 # AI Strategy Configuration
 # =============================================
 
-# Zeus Gem Strategy: 'gemini-only' (Recommended) | 'groq-only' | 'race'
+# Multi-LLM Strategy: 'gemini-only' (Recommended) | 'groq-only' | 'race'
 ZEUS_STRATEGY=gemini-only
 
 # =============================================

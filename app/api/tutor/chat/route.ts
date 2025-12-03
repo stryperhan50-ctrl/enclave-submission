@@ -128,13 +128,13 @@ AI:`;
                             aiMessage = "죄송합니다. AI 연결 상태가 좋지 않아 잠시 후 다시 시도해주세요.";
                             break;
                         } else {
-                            // ⚡️ Code Speedster: 언어 감지 및 검증
+                            // Language Validator: 언어 감지 및 검증
                             const { CodeSpeedster } = require('@/lib/code-speedster');
                             const validation = CodeSpeedster.validate(rawResponse);
 
                             if (!validation.isValid) {
-                                console.warn(`[Code Speedster] 응답 품질 문제 (시도 ${retryCount + 1}/${MAX_RETRIES}):`, validation.issues);
-                                console.warn('[Code Speedster] 감지된 언어:', validation.detectedLanguage);
+                                console.warn(`[Language Validator] 응답 품질 문제 (시도 ${retryCount + 1}/${MAX_RETRIES}):`, validation.issues);
+                                console.warn('[Language Validator] 감지된 언어:', validation.detectedLanguage);
 
                                 // 언어 문제(외국어 또는 혼합 언어)가 감지되면 재시도
                                 if (validation.detectedLanguage !== 'kor' && validation.detectedLanguage !== 'eng' && validation.detectedLanguage !== 'und') {

@@ -218,7 +218,7 @@ export async function POST(request: NextRequest) {
             throw new Error('No active LLM providers configured');
         }
 
-        console.log(`[Zeus Gem] 전략: ${strategy}, Provider 수: ${activeProviders.length}`);
+        console.log(`[Multi-LLM] Strategy: ${strategy}, Providers: ${activeProviders.length}`);
 
         // 시스템 프롬프트 주입
         const blessedPrompt = `${BLESSING_PROTOCOL}\n\n${prompt}`;
@@ -243,7 +243,7 @@ export async function POST(request: NextRequest) {
         });
 
     } catch (error: any) {
-        console.error('[Zeus Gem] Error:', error);
+        console.error('[Multi-LLM] Error:', error);
         return NextResponse.json(
             { success: false, error: error.message },
             { status: 500 }
