@@ -465,13 +465,13 @@ git commit -m "refactor: Use centralized prompt templates in Zeus Gem API
 ### Commit 6: 문서 업데이트
 
 ```bash
-git add ARCHITECTURE_GUIDELINES.md JAYDEN_GRIMOIRE.md PROMPT_CENTRALIZATION_GUIDE.md
+git add ARCHITECTURE_GUIDELINES.md PROMPT_CENTRALIZATION_GUIDE.md
 git commit -m "docs: Add architecture guidelines and implementation guide
 
 [문서 추가]
 - ARCHITECTURE_GUIDELINES.md: Git 충돌 방지 및 프롬프트 중앙화 가이드
 - PROMPT_CENTRALIZATION_GUIDE.md: 단계별 구현 가이드
-- JAYDEN_GRIMOIRE.md: 아키텍처 가이드라인 참조 추가
+
 "
 ```
 
@@ -532,7 +532,7 @@ git status
 # app/api/tutor/chat/route.ts
 # app/api/zeus-gem/route.ts
 # ARCHITECTURE_GUIDELINES.md
-# JAYDEN_GRIMOIRE.md
+
 # PROMPT_CENTRALIZATION_GUIDE.md
 ```
 
@@ -554,7 +554,7 @@ git rm --cached src/constants/prompt-templates.ts
 ## 📚 참고 자료
 
 - [ARCHITECTURE_GUIDELINES.md](./ARCHITECTURE_GUIDELINES.md) - 전체 아키텍처 가이드
-- [JAYDEN_GRIMOIRE.md](./JAYDEN_GRIMOIRE.md) - 시스템 철학 및 프로토콜
+
 - `.gitignore` - Git 제외 설정
 
 ---

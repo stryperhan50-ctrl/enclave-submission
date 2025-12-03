@@ -432,7 +432,7 @@ git commit -m "chore: Initial commit"
 
 - [ARCHITECTURE_GUIDELINES.md](./ARCHITECTURE_GUIDELINES.md) - 아키텍처 가이드라인
 - [PROMPT_CENTRALIZATION_GUIDE.md](./PROMPT_CENTRALIZATION_GUIDE.md) - 프롬프트 중앙화 가이드
-- [JAYDEN_GRIMOIRE.md](./JAYDEN_GRIMOIRE.md) - 프로젝트 철학 및 히스토리
+
 
 ---
 

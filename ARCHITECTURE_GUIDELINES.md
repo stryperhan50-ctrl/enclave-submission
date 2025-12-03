@@ -441,7 +441,7 @@ git commit -m "docs: Add architecture guidelines for conflict prevention"
 
 ## 📚 참고 자료
 
-- [JAYDEN_GRIMOIRE.md](./JAYDEN_GRIMOIRE.md) - 전체 시스템 철학 및 프로토콜
+
 - [EDUCATIONAL_AI_PROMPT.md](./EDUCATIONAL_AI_PROMPT.md) - 교육 AI 핵심 원칙
 - `.gitignore` - 보안 설정
 
