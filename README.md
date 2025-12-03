@@ -14,7 +14,7 @@ AI 기반 소크라테스식 대화형 학습 플랫폼
 - 💬 **실시간 채팅**: 자동 스크롤, 여러 줄 입력, 마크다운 지원
 - 📄 **파일 분석**: 이미지, PDF, TXT 파일 업로드 및 AI 분석
 - 🎮 **게임화 시스템**: 학습 통계, 배지, 진도 추적
-- 🔄 **무중단 서비스**: API 키 자동 회전 (Immortal Engine)
+- 🔄 **무중단 서비스**: 안정적인 API 호출 지원
 
 ## 🛠️ 기술 스택
 
@@ -33,9 +33,8 @@ AI 기반 소크라테스식 대화형 학습 플랫폼
 
 ### AI 최적화
 - **Code Speedster** - 언어 필터링 및 응답 품질 관리
-- **Gemini Keychain** - API 키 자동 회전 (4개 키)
-- **Groq Keychain** - API 키 자동 회전 (2개 키)
-- **Zeus Gem** - 듀얼 AI 엔진 전략 (race/gemini-only)
+- **Code Speedster** - 언어 필터링 및 응답 품질 관리
+- **Zeus Gem** - 듀얼 AI 엔진 전략
 
 ## 📦 설치 방법
 
@@ -61,16 +60,6 @@ cp env-example.sh .env.local
 # Supabase
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-
-# Google Gemini API (최대 4개 키)
-GOOGLE_API_KEY=your_gemini_key_1
-GOOGLE_API_KEY_2=your_gemini_key_2
-GOOGLE_API_KEY_3=your_gemini_key_3
-GOOGLE_API_KEY_4=your_gemini_key_4
-
-# Groq API (최대 2개 키)
-GROQ_API_KEY=your_groq_key_1
-GROQ_API_KEY_2=your_groq_key_2
 
 # Zeus Strategy (race | gemini-only)
 ZEUS_STRATEGY=race
@@ -156,10 +145,6 @@ socrates/
 │   └── AuthContext.tsx                # 인증 컨텍스트
 ├── types/
 │   └── supabase.ts                    # Supabase 타입
-├── JAYDEN_GRIMOIRE.md                 # 🔒 독점 AI 프로토콜
-├── EDUCATIONAL_AI_PROMPT.md           # 🔒 교육 AI 원칙
-├── ARCHITECTURE_GUIDELINES.md         # 아키텍처 가이드
-├── CONFLICT_RISK_ANALYSIS.md          # 충돌 위험 분석
 └── PROMPT_CENTRALIZATION_GUIDE.md     # 프롬프트 관리 가이드
 ```
 
@@ -169,13 +154,6 @@ socrates/
 - ✅ 모든 API 키는 환경 변수로 관리
 - ✅ `.env.local`은 `.gitignore`에 포함
 - ✅ `env-example.sh`로 템플릿 제공
-
-### 독점 프로토콜 보호
-- 🔒 `JAYDEN_GRIMOIRE.md` - Git 추적 제외
-- 🔒 `EDUCATIONAL_AI_PROMPT.md` - Git 추적 제외
-- 🔒 `BLESSING_PROTOCOL` - 코드 내 보호
-- 🔒 `VANISHING_POINT_ENGINE` - 코드 내 보호
-- 🔒 `META_HESTIA_LOGIC` - 코드 내 보호
 
 ### Row Level Security (RLS)
 - 사용자별 데이터 접근 제어
@@ -201,11 +179,7 @@ socrates/
 - **Auto Retry**: 잘못된 언어 감지 시 자동 재생성 (최대 2회)
 - **Character Filtering**: 러시아어, 일본어, 중국어 등 제거
 
-### 4. API 키 자동 회전 (Immortal Engine)
-- Rate Limit(429) 발생 시 자동 키 교체
-- Gemini: 최대 4개 키 (분당 60 요청)
-- Groq: 최대 2개 키 (분당 60 요청)
-- 무중단 서비스 보장
+
 
 ## 🎯 로드맵
 
@@ -214,7 +188,7 @@ socrates/
 - [x] AI 튜터 기본 기능
 - [x] 학습 진단 시스템
 - [x] 파일 업로드 분석
-- [x] API 키 자동 회전
+- [x] 파일 업로드 분석
 
 ### Phase 2 (진행 중 🔄)
 - [ ] 대화 기록 복원 기능
@@ -230,7 +204,7 @@ socrates/
 
 ## 📝 개발 세션 로그
 
-상세한 개발 히스토리는 `JAYDEN_GRIMOIRE.md` 참조
+상세한 개발 히스토리는 커밋 로그 참조
 
 ## 🤝 기여
 

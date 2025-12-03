@@ -61,9 +61,8 @@ export async function POST(req: NextRequest) {
 
         let aiMessage = "";
 
-        // 🔱 ZEUS GEM: Multi-LLM Race Condition Strategy
-        // 여러 LLM을 동시에 호출하고 가장 빠른 응답 사용
-        const ZEUS_STRATEGY = process.env.ZEUS_STRATEGY || 'groq-only'; // 'race' | 'ollama-first' | 'gemini-only' | 'groq-only'
+        // Multi-LLM Strategy
+        const ZEUS_STRATEGY = process.env.ZEUS_STRATEGY || 'groq-only';
 
         console.log(`[Chat API] Strategy: ${ZEUS_STRATEGY}`);
         console.log(`[Chat API] Gemini Key Present: ${!!process.env.GOOGLE_API_KEY}`);
@@ -72,7 +71,6 @@ export async function POST(req: NextRequest) {
             // groq-only: Groq 전용 모드 with Keychain
             if (process.env.GROQ_API_KEY) {
                 try {
-                    // 🔗 Groq Keychain: 자동 키 교체 엔진 사용
                     const { createGroqEngine } = require('@/lib/groq-keychain');
                     const groqEngine = createGroqEngine('llama-3.3-70b-versatile');
 
@@ -115,7 +113,7 @@ AI:`;
                     let isValidResponse = false;
 
                     while (retryCount < MAX_RETRIES && !isValidResponse) {
-                        // Keychain을 통한 API 호출 (자동 키 교체 지원)
+                        // API 호출
                         const rawResponse = await groqEngine.chatCompletion([
                             {
                                 role: "system",
@@ -154,9 +152,9 @@ AI:`;
                                 }
                             }
 
-                            // 응답 최적화 (외국어 문자 제거)
+                            // 응답 최적화
                             aiMessage = CodeSpeedster.optimize(rawResponse);
-                            console.log(`[Groq Keychain] 응답 성공 (키: ${groqEngine.getCurrentKeyIndex() + 1})`);
+                            console.log(`[Groq API] 응답 성공`);
                             isValidResponse = true;
                         }
                     }
@@ -184,7 +182,6 @@ AI:`;
             // gemini-only: Gemini 전용 모드 with Keychain
             if (process.env.GOOGLE_API_KEY) {
                 try {
-                    // 🔗 Gemini Keychain: 자동 키 교체 엔진 사용
                     const { createGeminiEngine } = require('@/lib/gemini-keychain');
                     const geminiEngine = createGeminiEngine('gemini-2.5-flash-preview-09-2025');
 
@@ -231,7 +228,7 @@ AI:`;
                     }
 
                     aiMessage = rawResponse;
-                    console.log(`[Gemini Keychain] 응답 생성 완료 (키: ${geminiEngine.getCurrentKeyIndex() + 1})`);
+                    console.log(`[Gemini API] 응답 생성 완료`);
 
                 } catch (error: any) {
                     console.error('[Gemini Keychain] 오류:', error);

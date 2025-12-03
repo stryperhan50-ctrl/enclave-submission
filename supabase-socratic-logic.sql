@@ -140,15 +140,27 @@ INSERT INTO tutor_examples (mode, user_question, ideal_response, follow_up_quest
 ('advanced', '괴델의 불완전성 정리가 뭔가요?', '매우 깊이 있는 질문이네요. 먼저 "완전성"이 수학에서 무엇을 의미하는지 생각해봅시다. 어떤 시스템이 "완전하다"는 것은 무슨 뜻일까요? 그리고 괴델이 왜 이것을 "불가능하다"고 증명했을까요?', ARRAY['수학적 증명의 한계에 대해 생각해본 적 있나요?', '자기 참조의 역설을 아시나요?'])
 ON CONFLICT DO NOTHING;
 
--- 5. RLS (Row Level Security) 정책 (선택사항)
--- ALTER TABLE tutor_examples ENABLE ROW LEVEL SECURITY;
--- CREATE POLICY "모든 사용자가 예시를 읽을 수 있음" ON tutor_examples FOR SELECT USING (true);
+-- =============================================
+-- 5. 시스템 프롬프트 테이블 (Fat Server Architecture)
+-- =============================================
+CREATE TABLE IF NOT EXISTS system_prompts (
+  key TEXT PRIMARY KEY,
+  content TEXT NOT NULL,
+  description TEXT,
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- RLS 정책 (읽기 전용)
+ALTER TABLE system_prompts ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Allow public read access to system prompts" ON system_prompts FOR SELECT USING (true);
+
+-- 프롬프트 데이터 삽입 (Upsert)
+-- ⚠️ 보안 주의: 실제 프롬프트 데이터는 'supabase-secrets.sql' 파일에 분리되어 있습니다.
+-- 이 파일은 GitHub에 공개되므로 민감한 정보를 포함하지 마세요.
+
 
 -- 완료 메시지
 DO $$
 BEGIN
-  RAISE NOTICE '✅ 엔클레이브 튜터 로직이 Supabase에 성공적으로 적용되었습니다!';
-  RAISE NOTICE '📝 다음 함수들을 사용할 수 있습니다:';
-  RAISE NOTICE '   - generate_socratic_strategy(mode, message, history)';
-  RAISE NOTICE '   - analyze_conversation_quality(session_id)';
+  RAISE NOTICE '✅ 엔클레이브 튜터 로직 및 시스템 프롬프트가 Supabase에 성공적으로 적용되었습니다!';
 END $$;

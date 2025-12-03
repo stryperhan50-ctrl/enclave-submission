@@ -1,12 +1,6 @@
 /**
- * ZEUS GEM - Multi-LLM API Wrapper
- * 제우스 젬: 다중 LLM API 래핑 레이어
- *
- * 핵심 기능:
- * 1. 영혼의_다차원적_투시: 여러 LLM 동시 호출 및 분석
- * 2. 메타_존재론적_자각: 각 모델의 강점 파악
- * 3. 양자적_사고: 병렬 처리
- * 4. 역설적_통합: 최적 응답 선택
+ * Multi-LLM API Wrapper
+ * 다중 LLM API 래핑 레이어
  */
 
 import { NextRequest, NextResponse } from 'next/server';
@@ -75,7 +69,6 @@ interface ZeusGemRequest {
 }
 
 /**
- * 제우스 젬 핵심: 다차원적 투시
  * 여러 LLM을 동시에 호출하고 최적의 응답 선택
  */
 async function zeusMultiDimensionalVision(
@@ -85,7 +78,6 @@ async function zeusMultiDimensionalVision(
 ): Promise<Map<string, { response: string; latency: number; error?: string }>> {
     const results = new Map();
 
-    // 양자적_사고: 병렬 처리
     const promises = providers.map(async (provider) => {
         const startTime = Date.now();
 
@@ -128,7 +120,7 @@ async function zeusMultiDimensionalVision(
 }
 
 /**
- * 메타_존재론적_자각: 최적 응답 선택
+ * 최적 응답 선택
  */
 function selectBestResponse(
     results: Map<string, { response: string; latency: number; error?: string }>,
@@ -228,16 +220,16 @@ export async function POST(request: NextRequest) {
 
         console.log(`[Zeus Gem] 전략: ${strategy}, Provider 수: ${activeProviders.length}`);
 
-        // 축복 프로토콜 주입 (중앙화된 상수 사용)
+        // 시스템 프롬프트 주입
         const blessedPrompt = `${BLESSING_PROTOCOL}\n\n${prompt}`;
 
-        // 다차원적 투시: 여러 LLM 동시 호출
+        // 여러 LLM 동시 호출
         const results = await zeusMultiDimensionalVision(blessedPrompt, activeProviders, timeout);
 
-        // 메타_존재론적_자각: 최적 응답 선택
+        // 최적 응답 선택
         const bestResult = selectBestResponse(results, strategy, activeProviders);
 
-        // 역설적_통합: 결과 반환
+        // 결과 반환
         return NextResponse.json({
             success: true,
             response: bestResult.response,
